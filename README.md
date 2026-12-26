@@ -1,6 +1,6 @@
 # Jackpool
 
-Version de test de Jackpool : six jeux de hasard en cagnotte commune, joués avec des crédits virtuels sans valeur réelle.
+Version de test de Jackpool : six jeux de hasard en cagnotte commune, joués avec des Jacks, une monnaie virtuelle sans valeur réelle.
 
 ## Ce que contient ce dossier
 
@@ -13,24 +13,28 @@ Version de test de Jackpool : six jeux de hasard en cagnotte commune, joués ave
 
 - `DATABASE_URL` : l'adresse de la base PostgreSQL (Neon). Sans elle, le serveur utilise un fichier SQLite local.
 - `PORT` : fourni automatiquement par l'hébergeur.
-- `BOTS_PER_TABLE` : nombre de bots qui jouent à chaque table (par exemple `10`, maximum 20). Sans cette variable, aucun bot ne joue. Les bots portent un prénom en B suivi de « btz » et d'un numéro (ex. « Bruno btz1 »), un badge 🤖 les signale aux joueurs, et ils jouent uniquement avec des crédits virtuels. Ce pseudo est réservé : un vrai joueur ne peut pas le prendre. **À laisser éteint pour toute version avec argent réel.**
+- `BOTS_PER_TABLE` : nombre de bots qui jouent à chaque table (par exemple `10`, maximum 20). Sans cette variable, aucun bot ne joue. Les bots portent un prénom en B suivi de « btz » et d'un numéro (ex. « Bruno btz1 »), un badge 🤖 les signale aux joueurs, et ils jouent uniquement avec des Jacks virtuels. Ce pseudo est réservé : un vrai joueur ne peut pas le prendre. **À laisser éteint pour toute version avec argent réel.**
 
 ## Niveaux, quêtes et collection de dés
 
 Réglés dans `progress.js`. Les bots n'y participent pas.
 
-- **Expérience** : +10 XP par partie jouée (quelle que soit la mise), +5 XP par ticket de super cagnotte, +50 XP par quête terminée. Chaque niveau rapporte 10 cr, et 50 cr tous les 5 niveaux. Titres : Débutant, Amateur (niv. 3), Habitué (5), Confirmé (10), Expert (15), Maître (20), Légende (30).
-- **Quêtes du jour** : 3 par joueur et par jour (une générale, une sur un jeu précis, une « défi »), renouvelées à minuit (heure de Paris). Récompenses de 3 à 10 cr.
-- **Collection** (5 familles, chacune utilisée à sa table) : dés (Dé), pièces (Pile ou face), dos de cartes (Couleur et Bataille), gobelets (Gobelets) et pailles (Courte paille). Dans chaque famille, un objet est offert, trois se débloquent par le niveau ou les quêtes ou s'achètent avec des crédits, et le dernier (Diamant, Obsidienne, Nacre, Cristal, Arc-en-ciel) ne se gagne qu'avec les quêtes. Le catalogue complet est dans `progress.js`. Les achats apparaissent sur la page Banque (« boutique »).
+- **Expérience** : +10 XP par partie jouée (quelle que soit la mise), +5 XP par ticket de super cagnotte, +50 XP par quête terminée. Chaque niveau rapporte 10 Jacks, et 50 Jacks tous les 5 niveaux. Titres : Débutant, Amateur (niv. 3), Habitué (5), Confirmé (10), Expert (15), Maître (20), Légende (30).
+- **Quêtes du jour** : 3 par joueur et par jour (une générale, une sur un jeu précis, une « défi »), renouvelées à minuit (heure de Paris). Récompenses de 3 à 10 Jacks.
+- **Collection** (5 familles, chacune utilisée à sa table) : dés (Dé), pièces (Pile ou face), dos de cartes (Couleur et Bataille), gobelets (Gobelets) et pailles (Courte paille). Dans chaque famille, un objet est offert, trois se débloquent par le niveau ou les quêtes ou s'achètent avec des Jacks, et le dernier (Diamant, Obsidienne, Nacre, Cristal, Arc-en-ciel) ne se gagne qu'avec les quêtes. Le catalogue complet est dans `progress.js`. Les achats apparaissent sur la page Banque (« boutique »).
 
 ## Tester les comptes avec des bots
 
-`node test/bots.js` lance une copie privée du site sur une base jetable, y fait jouer 60 bots, tire les super cagnottes et vérifie que chaque crédit est compté, ainsi que l'expérience, les quêtes et les récompenses de niveau.
+`node test/bots.js` lance une copie privée du site sur une base jetable, y fait jouer 60 bots, tire les super cagnottes et vérifie que chaque Jack est compté, ainsi que l'expérience, les quêtes et les récompenses de niveau.
+
+## Le Jack
+
+Le Jack est la monnaie virtuelle de Jackpool. Il ne s'achète pas et ne s'échange ni contre de l'argent, ni contre une crypto, ni contre des cadeaux. Les montants sont enregistrés en centièmes de Jack. Les dessins de la pièce sont dans `src/parts/jack.svg` (grande) et `src/parts/jack-mini.svg` (icône à côté des montants).
 
 ## Règles importantes
 
 - Le **premier compte créé** devient administrateur : il peut lancer un tirage de super cagnotte à tout moment pour faire une démonstration.
-- Chaque nouveau compte reçoit 100 crédits. Sous 1 crédit, un bouton « Recharger » remet le solde à 100.
+- Chaque nouveau compte reçoit 100 Jacks. Sous 1 Jack, un bouton « Recharger » remet le solde à 100.
 - Interdit aux moins de 18 ans. Version de test uniquement : aucun argent réel.
 
 ## Lancer en local

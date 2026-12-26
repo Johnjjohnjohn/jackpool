@@ -1,5 +1,5 @@
 // Jackpool : bots de la version de test.
-// Ils jouent aux tables avec des crédits virtuels, sont marqués comme bots (badge 🤖)
+// Ils jouent aux tables avec des Jacks virtuels, sont marqués comme bots (badge 🤖)
 // et ne s'allument que si la variable BOTS_PER_TABLE est réglée sur Render (ex. 10).
 // Sans cette variable, aucun bot ne joue.
 
@@ -64,7 +64,7 @@ async function startBots(api) {
       try {
         if (api.currentRound() !== round) return;
         const stake = STAKES[b.lvl];
-        // Plus assez de crédits : le bot se recharge, comme un joueur avec le bouton « Recharger »
+        // Plus assez de Jacks : le bot se recharge, comme un joueur avec le bouton « Recharger »
         const bal = (await db.query("SELECT balance FROM users WHERE id=$1", [b.c.user.id]))[0];
         if (!bal || bal.balance < stake) await db.query("UPDATE users SET balance=$1 WHERE id=$2", [START_BALANCE, b.c.user.id]);
         const out = GAMES[b.game].out;

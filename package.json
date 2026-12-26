@@ -2,7 +2,7 @@
   "name": "jackpool",
   "version": "0.1.0",
   "private": true,
-  "description": "Jackpool : jeux de hasard en cagnotte commune (version de test, crédits virtuels)",
+  "description": "Jackpool : jeux de hasard en cagnotte commune (version de test, Jacks virtuels)",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"

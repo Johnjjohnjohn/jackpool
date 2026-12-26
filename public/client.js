@@ -4,6 +4,7 @@
   const $ = (id) => document.getElementById(id);
   window.$ = $;
   const fmt = (c) => (c / 100).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const jk = (c) => fmt(c) + (Math.abs(c) < 200 ? " Jack" : " Jacks");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let token = null;
   try { token = localStorage.getItem("jp-token"); } catch (e) {}
@@ -57,7 +58,7 @@
   function buildLevels() {
     const box = $("levels"); box.innerHTML = "";
     stakes.forEach((s, i) => {
-      const b = document.createElement("button"); b.className = "lvl"; b.id = "lvl" + i; b.textContent = fmt(s).replace(",00", "") + " cr";
+      const b = document.createElement("button"); b.className = "lvl"; b.id = "lvl" + i; b.innerHTML = fmt(s).replace(",00", "") + ' <img class="jk" src="jack-mini.svg" alt="Jacks">';
       b.onclick = () => {
         if (i === lvl) return;
         if (myBet()) { $("msg").className = "msg glass"; $("msg").textContent = "Ta mise est en jeu à cette table : attends la fin du tour pour changer."; return; }
@@ -97,7 +98,7 @@
     $("arc").style.stroke = left <= 10 && phase === "bet" ? "var(--face)" : "var(--gold)";
     const ph = $("phase"); ph.className = "phase " + (phase === "flip" ? "flip" : phase === "result" ? "res" : "bet");
     ph.textContent = !table ? "Connexion…" : phase === "bet" ? (left > 1 ? "Mises ouvertes" : "Mises fermées") : phase === "flip" ? G.drawing : "Résultat";
-    $("sub").textContent = phase === "bet" ? `Mise : ${fmt(stake).replace(",00", "")} cr` : "Nouveau tour dans un instant";
+    $("sub").textContent = phase === "bet" ? `Mise : ${jk(stake).replace(",00", "")}` : "Nouveau tour dans un instant";
     const bets = table ? table.bets : [], cnt = (k) => bets.filter((b) => b.choice === k).length, mine = myBet();
     const pot = phase !== "bet" && last ? last.pot : bets.length * stake;
     $("pot").textContent = fmt(pot); $("fee").textContent = fmt(Math.round(pot * FEE)); $("net").textContent = fmt(Math.round(pot * (1 - FEE)));
@@ -138,12 +139,12 @@
       let txt, cls = "msg glass";
       if (m.outcome === "empty") txt = `${head} Personne n'a misé à cette table.`;
       else if (m.outcome === "tie" || m.outcome === "nobody") {
-        txt = `${head} ${m.outcome === "tie" ? "Égalité :" : "Personne n'avait misé dessus :"} ${fmt(m.toJackpot)} cr partent dans la super cagnotte.`;
+        txt = `${head} ${m.outcome === "tie" ? "Égalité :" : "Personne n'avait misé dessus :"} ${jk(m.toJackpot)} partent dans la super cagnotte.`;
         if (mine) cls += " lose";
       } else if (m.outcome === "allwin") { txt = `${head} Tout le monde a gagné : mises rendues, sans commission.`; if (mine) cls += " win"; }
-      else if (mine && mine.gain > 0) { txt = `${head} Bravo, tu gagnes ${fmt(mine.gain)} cr !`; cls += " win"; confetti(); }
-      else if (mine) { txt = `${head} Perdu cette fois. Chaque gagnant reçoit ${fmt(m.share)} cr.`; cls += " lose"; }
-      else txt = `${head} ${m.winners} gagnant${m.winners > 1 ? "s" : ""} à ${fmt(m.share)} cr chacun.`;
+      else if (mine && mine.gain > 0) { txt = `${head} Bravo, tu gagnes ${jk(mine.gain)} !`; cls += " win"; confetti(); }
+      else if (mine) { txt = `${head} Perdu cette fois. Chaque gagnant reçoit ${jk(m.share)}.`; cls += " lose"; }
+      else txt = `${head} ${m.winners} gagnant${m.winners > 1 ? "s" : ""} à ${jk(m.share)} chacun.`;
       $("msg").className = cls; $("msg").textContent = txt; render();
       setTimeout(() => { phase = "bet"; last = null; G.reset("main"); $("msg").className = "msg glass"; $("msg").textContent = G.prompt; render(); }, 4200);
     }, ms + 300);
@@ -158,8 +159,8 @@
       if (!m.tickets) txt = `${head} Aucun ticket : la super cagnotte est gardée pour le prochain tirage.`;
       else if (!m.winners) { txt = `${head} Aucun ticket gagnant : la super cagnotte est reportée.`; if (m.mine) cls += " lose"; }
       else {
-        txt = `${head} ${m.winners} ticket${m.winners > 1 ? "s" : ""} gagnant${m.winners > 1 ? "s" : ""} à ${fmt(m.per)} cr chacun.`;
-        if (m.mine && m.mine.gain) { txt += ` Tu remportes ${fmt(m.mine.gain)} cr !`; cls += " win"; confetti(); } else if (m.mine) cls += " lose";
+        txt = `${head} ${m.winners} ticket${m.winners > 1 ? "s" : ""} gagnant${m.winners > 1 ? "s" : ""} à ${jk(m.per)} chacun.`;
+        if (m.mine && m.mine.gain) { txt += ` Tu remportes ${jk(m.mine.gain)} !`; cls += " win"; confetti(); } else if (m.mine) cls += " lose";
       }
       drawing = false; $("ovMsg").className = cls; $("ovMsg").textContent = txt; $("ovClose").hidden = false; render();
     }, (G.bigMs || 4200));
@@ -180,8 +181,8 @@
     if (!box) { box = document.createElement("div"); box.id = "gainBox"; box.className = "gainbox"; box.setAttribute("role", "status"); document.body.append(box); }
     const [name, page] = GAME_NAMES[m.game] || [m.game, "index.html"];
     const d = document.createElement("div"); d.className = "gain";
-    d.innerHTML = `<span>🏆 ${m.missed ? "Pendant ton absence, tu" : "Tu"} as gagné la super cagnotte <b>${esc(name)}</b> : <b>+${fmt(m.gain)} cr</b>${m.tickets > 1 ? ` (${m.tickets} tickets gagnants)` : ""} !</span>`
-      + `<span>${page === location.pathname.split("/").pop() ? "Crédits ajoutés à ton solde." : `<a href="${page}">Voir la table ${esc(name)}</a>`}</span>`
+    d.innerHTML = `<span>🏆 ${m.missed ? "Pendant ton absence, tu" : "Tu"} as gagné la super cagnotte <b>${esc(name)}</b> : <b>+${jk(m.gain)}</b>${m.tickets > 1 ? ` (${m.tickets} tickets gagnants)` : ""} !</span>`
+      + `<span>${page === location.pathname.split("/").pop() ? "Jacks ajoutés à ton solde." : `<a href="${page}">Voir la table ${esc(name)}</a>`}</span>`
       + `<button aria-label="Fermer">×</button>`;
     d.querySelector("button").onclick = () => d.remove();
     box.append(d);

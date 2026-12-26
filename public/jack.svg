@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Pièce de 1 Jack">
+<defs>
+<radialGradient id="a" cx=".34" cy=".26" r=".85"><stop offset="0" stop-color="#FFF4CC"/><stop offset=".22" stop-color="#F6CF6A"/><stop offset=".52" stop-color="#DDA543"/><stop offset=".78" stop-color="#B07A24"/><stop offset="1" stop-color="#7A520F"/></radialGradient>
+<linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C08A30"/><stop offset=".5" stop-color="#E9BC5A"/><stop offset="1" stop-color="#FFE7A8"/></linearGradient>
+</defs>
+<circle cx="100" cy="100" r="97" fill="url(#a)" stroke="#6B470C" stroke-width="3"/>
+<circle cx="100" cy="100" r="86" fill="none" stroke="#7A5212" stroke-width="5" stroke-linecap="round" stroke-dasharray="0 10.007"/>
+<circle cx="100" cy="100" r="76" fill="url(#b)" stroke="#8A5E17" stroke-width="3"/>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<g stroke="#FFEFC0" transform="translate(2 3)" opacity=".85"><path stroke-width="17" d="M88 56H128M112 56V118A24 24 0 0 1 64 118"/><path stroke-width="8" d="M88 88H138"/></g>
+<g stroke="#6B440C"><path stroke-width="17" d="M88 56H128M112 56V118A24 24 0 0 1 64 118"/><path stroke-width="8" d="M88 88H138"/></g>
+</g>
+<path fill="#6B440C" d="M100 152l3 6.200 6.800.9-5 4.700 1.300 6.700-6.100-3.300-6.100 3.300 1.300-6.700-5-4.700 6.800-.9z"/>
+</svg>

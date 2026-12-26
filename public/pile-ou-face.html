@@ -203,6 +203,7 @@ li.n{color:var(--gold-hi);border-color:rgba(226,176,74,.35)}
 .topnav{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .topnav a{color:var(--muted);text-decoration:none;font-size:13px;font-weight:500;padding:6px 12px;border:1px solid var(--edge);border-radius:999px;background:var(--card)}
 .topnav a:hover,.topnav a:focus-visible{color:var(--gold-hi);border-color:rgba(226,176,74,.5)}
+.jk{width:1.05em;height:1.05em;vertical-align:-.16em;display:inline-block}
 .age{font-size:12px;color:var(--muted)}
 .wallet #who{color:var(--ink);font-weight:700}
 .refill{border:1px solid rgba(226,176,74,.5);background:transparent;color:var(--gold-hi);font:600 12px var(--body);padding:4px 10px;border-radius:999px;cursor:pointer}
@@ -220,9 +221,9 @@ li.n{color:var(--gold-hi);border-color:rgba(226,176,74,.35)}
   <header>
     <div class="brand">
       <div class="logo">P</div>
-      <div><h1>Pile <span class="o">ou</span> Face</h1><div class="tag">Jackpool · crédits virtuels</div></div>
+      <div><h1>Pile <span class="o">ou</span> Face</h1><div class="tag">Jackpool · on joue en Jacks virtuels</div></div>
     </div>
-    <div class="wallet"><a class="lvlchip" id="lvlChip" href="index.html#progression" hidden></a><span id="who">…</span> <span class="chip"><span id="bal">0,00</span> cr</span><button class="refill" id="refill" hidden>Recharger</button></div>
+    <div class="wallet"><a class="lvlchip" id="lvlChip" href="index.html#progression" hidden></a><span id="who">…</span> <span class="chip"><span id="bal">0,00</span> <img class="jk" src="jack-mini.svg" alt="Jacks"></span><button class="refill" id="refill" hidden>Recharger</button></div>
   </header>
 
   <div class="grid">
@@ -260,9 +261,9 @@ li.n{color:var(--gold-hi);border-color:rgba(226,176,74,.35)}
     <aside>
       <div class="card jp" id="jpCard">
         <div class="jphead"><h2>Super cagnotte</h2><span class="pill" id="jpTime">…</span></div>
-        <div class="jpv"><span id="jp">0,00</span> <small>cr</small></div>
+        <div class="jpv"><span id="jp">0,00</span> <img class="jk" src="jack-mini.svg" alt="Jacks"></div>
         <div class="when" id="jpNext"></div>
-        <div class="small">Ticket pour le pile ou face géant · <span id="tkPrice">2</span> cr</div>
+        <div class="small">Ticket pour le pile ou face géant · <span id="tkPrice">2</span> <img class="jk" src="jack-mini.svg" alt="Jacks"></div>
         <div class="tk6" id="tks" style="--cols:2"></div>
         <div class="row"><span>Tes tickets : <b id="tkMine">0</b></span><span>Total : <b id="tkAll">0</b></span></div>
         <div class="note" id="jpMsg"></div>
@@ -298,7 +299,7 @@ li.n{color:var(--gold-hi);border-color:rgba(226,176,74,.35)}
 <div class="ov" id="ov" hidden>
   <div class="ovbox" aria-live="polite">
     <span class="pill">Tirage de la super cagnotte</span>
-    <div class="jpv"><span id="ovPot">0</span> <small>cr</small></div>
+    <div class="jpv"><span id="ovPot">0</span> <img class="jk" src="jack-mini.svg" alt="Jacks"></div>
     <div class="stage big"><div class="lift" id="bigLift"><div class="coin" id="bigCoin">
         <div class="side"><span class="stars eng">★ ★ ★</span><span class="big eng">1</span><span class="lbl eng">PILE</span></div>
         <div class="side back"><svg viewBox="0 0 100 100" aria-hidden="true"><g transform="translate(0 1.5)" stroke="rgba(255,238,195,.75)" stroke-width="5" stroke-linecap="round" fill="none"><circle cx="50" cy="50" r="19"/><line x1="80.0" y1="50.0" x2="94.0" y2="50.0"/><line x1="76.0" y1="65.0" x2="88.1" y2="72.0"/><line x1="65.0" y1="76.0" x2="72.0" y2="88.1"/><line x1="50.0" y1="80.0" x2="50.0" y2="94.0"/><line x1="35.0" y1="76.0" x2="28.0" y2="88.1"/><line x1="24.0" y1="65.0" x2="11.9" y2="72.0"/><line x1="20.0" y1="50.0" x2="6.0" y2="50.0"/><line x1="24.0" y1="35.0" x2="11.9" y2="28.0"/><line x1="35.0" y1="24.0" x2="28.0" y2="11.9"/><line x1="50.0" y1="20.0" x2="50.0" y2="6.0"/><line x1="65.0" y1="24.0" x2="72.0" y2="11.9"/><line x1="76.0" y1="35.0" x2="88.1" y2="28.0"/></g><g transform="translate(0 -1)" stroke="rgba(70,42,6,.35)" stroke-width="5" stroke-linecap="round" fill="none"><circle cx="50" cy="50" r="19"/><line x1="80.0" y1="50.0" x2="94.0" y2="50.0"/><line x1="76.0" y1="65.0" x2="88.1" y2="72.0"/><line x1="65.0" y1="76.0" x2="72.0" y2="88.1"/><line x1="50.0" y1="80.0" x2="50.0" y2="94.0"/><line x1="35.0" y1="76.0" x2="28.0" y2="88.1"/><line x1="24.0" y1="65.0" x2="11.9" y2="72.0"/><line x1="20.0" y1="50.0" x2="6.0" y2="50.0"/><line x1="24.0" y1="35.0" x2="11.9" y2="28.0"/><line x1="35.0" y1="24.0" x2="28.0" y2="11.9"/><line x1="50.0" y1="20.0" x2="50.0" y2="6.0"/><line x1="65.0" y1="24.0" x2="72.0" y2="11.9"/><line x1="76.0" y1="35.0" x2="88.1" y2="28.0"/></g><g transform="translate(0 0)" stroke="#7d5412" stroke-width="5" stroke-linecap="round" fill="none"><circle cx="50" cy="50" r="19"/><line x1="80.0" y1="50.0" x2="94.0" y2="50.0"/><line x1="76.0" y1="65.0" x2="88.1" y2="72.0"/><line x1="65.0" y1="76.0" x2="72.0" y2="88.1"/><line x1="50.0" y1="80.0" x2="50.0" y2="94.0"/><line x1="35.0" y1="76.0" x2="28.0" y2="88.1"/><line x1="24.0" y1="65.0" x2="11.9" y2="72.0"/><line x1="20.0" y1="50.0" x2="6.0" y2="50.0"/><line x1="24.0" y1="35.0" x2="11.9" y2="28.0"/><line x1="35.0" y1="24.0" x2="28.0" y2="11.9"/><line x1="50.0" y1="20.0" x2="50.0" y2="6.0"/><line x1="65.0" y1="24.0" x2="72.0" y2="11.9"/><line x1="76.0" y1="35.0" x2="88.1" y2="28.0"/></g></svg><span class="lbl eng">FACE</span></div>

@@ -111,6 +111,10 @@ footer p{margin:0;max-width:60ch}
 .card h2{font-family:var(--display);font-weight:600;font-size:18px;margin:0}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
 .sechead{display:grid;gap:4px}.sechead p{margin:0;color:var(--muted);font-size:14px}
+.jk{width:1.05em;height:1.05em;vertical-align:-.16em;display:inline-block}
+.jackbox{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center}
+.jackbox>img{width:clamp(84px,22vw,132px);height:auto;filter:drop-shadow(0 10px 18px rgba(0,0,0,.5))}
+.jackbox p{margin:6px 0 0;color:var(--muted);font-size:14px;max-width:65ch}.jackbox p b{color:var(--ink)}
 </style>
 
 <div class="wrap">
@@ -119,14 +123,14 @@ footer p{margin:0;max-width:60ch}
       <div class="logo">J</div>
       <div><h1>Jack<span>pool</span></h1><div class="tag">Jeux de hasard en cagnotte commune</div></div>
     </div>
-    <div class="wallet" id="walletBox" hidden><a class="lvlchip" id="lvlChip" href="#progression" hidden></a><span id="who"></span> <span class="chip"><span id="bal">0,00</span> cr</span><button class="refill" id="refill" hidden>Recharger</button><a class="banklink" id="bankLink" href="banque.html" hidden>🏦 Banque</a><button class="linkbtn" id="logout">Déconnexion</button></div>
+    <div class="wallet" id="walletBox" hidden><a class="lvlchip" id="lvlChip" href="#progression" hidden></a><span id="who"></span> <span class="chip"><span id="bal">0,00</span> <img class="jk" src="jack-mini.svg" alt="Jacks"></span><button class="refill" id="refill" hidden>Recharger</button><a class="banklink" id="bankLink" href="banque.html" hidden>🏦 Banque</a><button class="linkbtn" id="logout">Déconnexion</button></div>
   </header>
 
 
   <section class="auth" id="auth" hidden>
     <div class="tabs" role="group" aria-label="Compte"><button id="tabNew" aria-pressed="true">Créer un compte</button><button id="tabLog" aria-pressed="false">Se connecter</button></div>
     <h2 id="authTitle">Rejoins la table</h2>
-    <p id="authText">Choisis un pseudo et un mot de passe. Tu reçois 100 crédits virtuels pour jouer.</p>
+    <p id="authText">Choisis un pseudo et un mot de passe. Tu reçois 100 Jacks, la monnaie virtuelle de Jackpool.</p>
     <form id="authForm">
       <label>Pseudo<input id="name" autocomplete="username" maxlength="20" required></label>
       <label>Mot de passe<input id="pass" type="password" autocomplete="new-password" minlength="4" required></label>
@@ -141,7 +145,7 @@ footer p{margin:0;max-width:60ch}
     </div>
     <div class="total">
       <span class="small">Total des super cagnottes</span>
-      <b><span id="total">0,00</span> cr</b>
+      <b><span id="total">0,00</span> <img class="jk" src="jack-mini.svg" alt="Jacks"></b>
       <span class="when" id="next"></span>
     </div>
   </section>
@@ -163,7 +167,7 @@ footer p{margin:0;max-width:60ch}
       <div class="info">
         <h3>Pile ou Face</h3>
         <p>La pièce d'or est lancée toutes les minutes. Pile ou face ?</p>
-        <div class="meta"><span class="odds">1 chance sur 2</span><span class="jp">Super cagnotte <b data-jp="pof">0,00</b> cr</span></div>
+        <div class="meta"><span class="odds">1 chance sur 2</span><span class="jp">Super cagnotte <b data-jp="pof">0,00</b> <img class="jk" src="jack-mini.svg" alt="Jacks"></span></div>
         <span class="play">Jouer</span>
       </div>
     </a>
@@ -172,7 +176,7 @@ footer p{margin:0;max-width:60ch}
       <div class="info">
         <h3>Le Dé</h3>
         <p>Choisis un chiffre de 1 à 6 avant que le dé ne roule.</p>
-        <div class="meta"><span class="odds">1 chance sur 6</span><span class="jp">Super cagnotte <b data-jp="de">0,00</b> cr</span></div>
+        <div class="meta"><span class="odds">1 chance sur 6</span><span class="jp">Super cagnotte <b data-jp="de">0,00</b> <img class="jk" src="jack-mini.svg" alt="Jacks"></span></div>
         <span class="play">Jouer</span>
       </div>
     </a>
@@ -181,7 +185,7 @@ footer p{margin:0;max-width:60ch}
       <div class="info">
         <h3>La Courte Paille</h3>
         <p>Trois verres, trois pailles, une seule courte. Laquelle ?</p>
-        <div class="meta"><span class="odds">1 chance sur 3</span><span class="jp">Super cagnotte <b data-jp="paille">0,00</b> cr</span></div>
+        <div class="meta"><span class="odds">1 chance sur 3</span><span class="jp">Super cagnotte <b data-jp="paille">0,00</b> <img class="jk" src="jack-mini.svg" alt="Jacks"></span></div>
         <span class="play">Jouer</span>
       </div>
     </a>
@@ -193,7 +197,7 @@ footer p{margin:0;max-width:60ch}
       <div class="info">
         <h3>La Couleur</h3>
         <p>Une carte est tirée : cœur, carreau, trèfle ou pique ?</p>
-        <div class="meta"><span class="odds">1 chance sur 4</span><span class="jp">Super cagnotte <b data-jp="couleur">0,00</b> cr</span></div>
+        <div class="meta"><span class="odds">1 chance sur 4</span><span class="jp">Super cagnotte <b data-jp="couleur">0,00</b> <img class="jk" src="jack-mini.svg" alt="Jacks"></span></div>
         <span class="play">Jouer</span>
       </div>
     </a>
@@ -206,7 +210,7 @@ footer p{margin:0;max-width:60ch}
       <div class="info">
         <h3>La Bataille</h3>
         <p>Deux cartes face cachée. Gauche ou droite, la plus forte l'emporte.</p>
-        <div class="meta"><span class="odds">1 chance sur 2</span><span class="jp">Super cagnotte <b data-jp="bataille">0,00</b> cr</span></div>
+        <div class="meta"><span class="odds">1 chance sur 2</span><span class="jp">Super cagnotte <b data-jp="bataille">0,00</b> <img class="jk" src="jack-mini.svg" alt="Jacks"></span></div>
         <span class="play">Jouer</span>
       </div>
     </a>
@@ -215,22 +219,32 @@ footer p{margin:0;max-width:60ch}
       <div class="info">
         <h3>Les Gobelets</h3>
         <p>Cinq gobelets, une seule boule d'or. Sauras-tu la trouver ?</p>
-        <div class="meta"><span class="odds">1 chance sur 5</span><span class="jp">Super cagnotte <b data-jp="gobelets">0,00</b> cr</span></div>
+        <div class="meta"><span class="odds">1 chance sur 5</span><span class="jp">Super cagnotte <b data-jp="gobelets">0,00</b> <img class="jk" src="jack-mini.svg" alt="Jacks"></span></div>
         <span class="play">Jouer</span>
       </div>
     </a>
   </section>
 
   <section class="card pg" id="collection" aria-label="Ta collection" hidden>
-    <div class="sechead"><h2>Ta collection</h2><p>Dés, pièces, cartes, gobelets et pailles : débloque-les en montant de niveau et en terminant des quêtes, ou achète-les avec tes crédits.</p></div>
+    <div class="sechead"><h2>Ta collection</h2><p>Dés, pièces, cartes, gobelets et pailles : débloque-les en montant de niveau et en terminant des quêtes, ou achète-les avec tes Jacks.</p></div>
     <div class="ctabs" id="pgTabs" role="group" aria-label="Familles d'objets"></div>
     <span class="cnote" id="pgCatNote"></span>
     <div class="skins" id="pgSkins"></div>
     <div class="pgmsg" id="pgMsg" role="alert"></div>
   </section>
 
+  <section class="card jackbox" id="jack" aria-label="Le Jack">
+    <img src="jack.svg" alt="Pièce d'or de 1 Jack" width="132" height="132">
+    <div>
+      <h2>Le Jack, la monnaie de Jackpool</h2>
+      <p><b>Tu en reçois</b> 100 à l'inscription, puis grâce aux quêtes du jour et à chaque niveau.</p>
+      <p><b>Tu t'en sers</b> pour miser, prendre des tickets de super cagnotte et agrandir ta collection.</p>
+      <p><b>À sec ?</b> Sous 1 Jack, le bouton « Recharger » remet ton solde à 100.</p>
+    </div>
+  </section>
+
   <footer>
-    <p>Version de test avec des crédits virtuels sans valeur réelle. Réservé aux plus de 18 ans. Jouer comporte des risques : endettement, isolement, dépendance.</p>
+    <p>Version de test. Le Jack est une monnaie virtuelle sans valeur réelle : il ne s'achète pas et ne s'échange ni contre de l'argent, ni contre des cadeaux. Réservé aux plus de 18 ans. Jouer comporte des risques : endettement, isolement, dépendance.</p>
     
   </footer>
 </div>
@@ -239,11 +253,12 @@ footer p{margin:0;max-width:60ch}
 <script>
 const $=id=>document.getElementById(id);
 const fmt=c=>(c/100).toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2});
+const jk=c=>fmt(c)+(Math.abs(c)<200?" Jack":" Jacks");
 let token=null,mode="new",ws=null,me=null,jackpots={},nextDraw=0,offset=0,retry=0;
 try{token=localStorage.getItem("jp-token")}catch(e){}
 function setMode(m){mode=m;$("tabNew").setAttribute("aria-pressed",m==="new");$("tabLog").setAttribute("aria-pressed",m==="log");
   $("authTitle").textContent=m==="new"?"Rejoins la table":"Content de te revoir";
-  $("authText").textContent=m==="new"?"Choisis un pseudo et un mot de passe. Tu reçois 100 crédits virtuels pour jouer.":"Entre ton pseudo et ton mot de passe.";
+  $("authText").textContent=m==="new"?"Choisis un pseudo et un mot de passe. Tu reçois 100 Jacks, la monnaie virtuelle de Jackpool.":"Entre ton pseudo et ton mot de passe.";
   $("authBtn").textContent=m==="new"?"Créer mon compte":"Me connecter";$("pass").autocomplete=m==="new"?"new-password":"current-password";$("authErr").textContent=""}
 $("tabNew").onclick=()=>setMode("new");$("tabLog").onclick=()=>setMode("log");
 $("authForm").addEventListener("submit",async e=>{e.preventDefault();$("authBtn").disabled=true;$("authErr").textContent="";
@@ -285,7 +300,7 @@ function gainToast(m){
   if(!box){box=document.createElement("div");box.id="gainBox";box.className="gainbox";box.setAttribute("role","status");document.body.append(box)}
   const [name,page]=GAME_NAMES[m.game]||[m.game,"index.html"];
   const d=document.createElement("div");d.className="gain";
-  d.innerHTML=`<span>🏆 ${m.missed?"Pendant ton absence, tu":"Tu"} as gagné la super cagnotte <b>${name}</b> : <b>+${fmt(m.gain)} cr</b>${m.tickets>1?` (${m.tickets} tickets gagnants)`:""} !</span><span><a href="${page}">Voir la table ${name}</a></span><button aria-label="Fermer">×</button>`;
+  d.innerHTML=`<span>🏆 ${m.missed?"Pendant ton absence, tu":"Tu"} as gagné la super cagnotte <b>${name}</b> : <b>+${jk(m.gain)}</b>${m.tickets>1?` (${m.tickets} tickets gagnants)`:""} !</span><span><a href="${page}">Voir la table ${name}</a></span><button aria-label="Fermer">×</button>`;
   d.querySelector("button").onclick=()=>d.remove();box.append(d)}
 setInterval(render,30000);
 if(token)start();else showAuth();

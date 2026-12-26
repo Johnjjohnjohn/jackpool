@@ -61,6 +61,7 @@ td.t{font-weight:700;color:var(--gold-hi)}
 .vis b{color:var(--ink)}
 .ghostbtn{border:1px solid rgba(226,176,74,.55);background:transparent;color:var(--gold-hi);font:600 13px var(--body);padding:7px 14px;border-radius:999px;cursor:pointer}
 .ghostbtn:hover,.ghostbtn:focus-visible{background:rgba(226,176,74,.12)}
+.jk{width:1.05em;height:1.05em;vertical-align:-.16em;display:inline-block}
 </style>
 </head><body>
 <div class="wrap">
@@ -74,18 +75,18 @@ td.t{font-weight:700;color:var(--gold-hi)}
 
     <section class="card hero">
       <div class="label">Commission encaissée aujourd'hui</div>
-      <div class="big"><span id="today">0,00</span> cr</div>
-      <div class="sub">Rythme actuel : <b id="rate">0,00</b> cr par heure · <span id="lastRound"></span></div>
+      <div class="big"><span id="today">0,00</span> <img class="jk" src="jack-mini.svg" alt="Jacks"></div>
+      <div class="sub">Rythme actuel : <b id="rate">0,00</b> <img class="jk" src="jack-mini.svg" alt="Jacks"> par heure · <span id="lastRound"></span></div>
       <div class="split" aria-hidden="true"><i class="h" id="barH"></i><i class="b" id="barB"></i></div>
-      <div class="legend"><span style="--c:var(--gold)">Vrais joueurs <b id="todayH">0,00</b> cr</span><span style="--c:var(--bot)">Bots <b id="todayB">0,00</b> cr</span></div>
+      <div class="legend"><span style="--c:var(--gold)">Vrais joueurs <b id="todayH">0,00</b> <img class="jk" src="jack-mini.svg" alt="Jacks"></span><span style="--c:var(--bot)">Bots <b id="todayB">0,00</b> <img class="jk" src="jack-mini.svg" alt="Jacks"></span></div>
     </section>
 
     <div class="tiles">
-      <div class="card tile"><div class="label">Depuis le début</div><div class="v"><span id="total">0,00</span> cr</div><div class="s" id="since"></div></div>
-      <div class="card tile"><div class="label">Aujourd'hui, sur les parties</div><div class="v"><span id="parties">0,00</span> cr</div><div class="s">5 % des cagnottes</div></div>
-      <div class="card tile"><div class="label">Aujourd'hui, sur les tickets</div><div class="v"><span id="tickets">0,00</span> cr</div><div class="s">5 % des tickets de super cagnotte</div></div>
-      <div class="card tile"><div class="label">Aujourd'hui, boutique de dés</div><div class="v"><span id="boutique">0,00</span> cr</div><div class="s">Dés achetés avec des crédits</div></div>
-      <div class="card tile"><div class="label">Super cagnottes en jeu</div><div class="v"><span id="jp">0,00</span> cr</div><div class="s">Appartiennent aux joueurs, pas à la banque</div></div>
+      <div class="card tile"><div class="label">Depuis le début</div><div class="v"><span id="total">0,00</span> <img class="jk" src="jack-mini.svg" alt="Jacks"></div><div class="s" id="since"></div></div>
+      <div class="card tile"><div class="label">Aujourd'hui, sur les parties</div><div class="v"><span id="parties">0,00</span> <img class="jk" src="jack-mini.svg" alt="Jacks"></div><div class="s">5 % des cagnottes</div></div>
+      <div class="card tile"><div class="label">Aujourd'hui, sur les tickets</div><div class="v"><span id="tickets">0,00</span> <img class="jk" src="jack-mini.svg" alt="Jacks"></div><div class="s">5 % des tickets de super cagnotte</div></div>
+      <div class="card tile"><div class="label">Aujourd'hui, boutique</div><div class="v"><span id="boutique">0,00</span> <img class="jk" src="jack-mini.svg" alt="Jacks"></div><div class="s">Objets achetés avec des Jacks</div></div>
+      <div class="card tile"><div class="label">Super cagnottes en jeu</div><div class="v"><span id="jp">0,00</span> <img class="jk" src="jack-mini.svg" alt="Jacks"></div><div class="s">Appartiennent aux joueurs, pas à la banque</div></div>
     </div>
 
     <section class="card">
@@ -107,13 +108,14 @@ td.t{font-weight:700;color:var(--gold-hi)}
       <div class="days" id="days"></div>
     </section>
 
-    <p class="note">Version de test : tout est en crédits virtuels. La part « bots » vient des faux joueurs et n'est pas un vrai revenu. Seule la part « vrais joueurs » donne une idée de ce que rapporterait le site.</p>
+    <p class="note">Version de test : tout est en Jacks, une monnaie virtuelle sans valeur réelle. La part « bots » vient des faux joueurs et n'est pas un vrai revenu. Seule la part « vrais joueurs » donne une idée de ce que rapporterait le site.</p>
   </div>
 </div>
 
 <script>
 const $ = (id) => document.getElementById(id);
 const fmt = (c) => (c / 100).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const jk = (c) => fmt(c) + (Math.abs(c) < 200 ? " Jack" : " Jacks");
 const NAMES = { pof: "Pile ou face", de: "Dé", paille: "Courte paille", couleur: "La Couleur", bataille: "La Bataille", gobelets: "Les gobelets" };
 let token = null, ws = null, retry = 0, admin = false, isPublic = false;
 function deny() { $("main").hidden = true; $("main").style.display = "none"; $("deny").hidden = false; live(false, "Page masquée"); ws.onclose = null; ws.close(); }
@@ -152,7 +154,7 @@ function render(m) {
   const pH = m.today.amount ? (m.today.human / m.today.amount) * 100 : 0;
   $("barH").style.width = pH + "%"; $("barB").style.width = (m.today.amount ? 100 - pH : 0) + "%";
   $("total").textContent = fmt(m.total.amount);
-  $("since").textContent = `depuis le ${new Date(m.since + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long" })} · dont joueurs ${fmt(m.total.human)} cr`;
+  $("since").textContent = `depuis le ${new Date(m.since + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long" })} · dont joueurs ${jk(m.total.human)}`;
   $("parties").textContent = fmt(m.parties.amount);
   $("tickets").textContent = fmt(m.tickets.amount);
   $("boutique").textContent = fmt((m.boutique || { amount: 0 }).amount);
@@ -165,9 +167,9 @@ function render(m) {
   const spanMs = h.length ? Math.max(m.roundMs, m.now - h[0].at + m.roundMs) : 0;
   $("rate").textContent = fmt(spanMs ? Math.round((hourSum * 3600000) / spanMs) : 0);
   const last = h[h.length - 1];
-  $("lastRound").textContent = last ? `dernier tour : +${fmt(last.amount)} cr` : "en attente du premier tour";
+  $("lastRound").textContent = last ? `dernier tour : +${jk(last.amount)}` : "en attente du premier tour";
   const mx = Math.max(1, ...h.map((x) => x.amount));
-  $("chart").innerHTML = h.map((x) => `<i style="height:${(x.amount / mx) * 100}%" title="${new Date(x.at).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })} : ${fmt(x.amount)} cr"></i>`).join("");
+  $("chart").innerHTML = h.map((x) => `<i style="height:${(x.amount / mx) * 100}%" title="${new Date(x.at).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })} : ${jk(x.amount)}"></i>`).join("");
   $("axisL").textContent = h.length ? "il y a " + Math.max(1, Math.round((m.now - h[0].at) / 60000)) + " min" : "";
 
   // Par jeu
@@ -179,7 +181,7 @@ function render(m) {
   // Jour par jour
   const dmx = Math.max(1, ...m.days.map((d) => d[1]));
   $("days").innerHTML = m.days.slice().reverse().map(([d, v]) =>
-    `<div class="day"><span>${new Date(d + "T12:00:00").toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" })}</span><span><i style="width:${Math.max(2, (v / dmx) * 100)}%"></i></span><b>${fmt(v)} cr</b></div>`).join("")
+    `<div class="day"><span>${new Date(d + "T12:00:00").toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" })}</span><span><i style="width:${Math.max(2, (v / dmx) * 100)}%"></i></span><b>${jk(v)}</b></div>`).join("")
     || '<span class="note">Pas encore de données.</span>';
 }
 $("visBtn").onclick = () => ws && ws.readyState === 1 && ws.send(JSON.stringify({ t: "bankpublic", on: !isPublic }));

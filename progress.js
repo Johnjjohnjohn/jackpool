@@ -1,5 +1,5 @@
 // Jackpool : niveaux, quêtes du jour et collection de dés.
-// Tout se joue en crédits virtuels. Les bots ne gagnent ni expérience ni quêtes.
+// Tout se joue en Jacks virtuels. Les bots ne gagnent ni expérience ni quêtes.
 
 const crypto = require("crypto");
 
@@ -9,7 +9,7 @@ const XP_TICKET = 5;  // par ticket de super cagnotte
 const XP_QUEST = 50;  // par quête terminée
 const xpFor = (L) => 25 * L * (L - 1); // expérience totale pour atteindre le niveau L (1 : 0, 2 : 50, 3 : 150, 5 : 500, 10 : 2 250)
 function levelOf(xp) { let L = 1; while (xpFor(L + 1) <= xp) L++; return L; }
-const levelReward = (L) => (L % 5 === 0 ? 5000 : 1000); // 10 cr par niveau, 50 cr tous les 5 niveaux
+const levelReward = (L) => (L % 5 === 0 ? 5000 : 1000); // 10 Jacks par niveau, 50 Jacks tous les 5 niveaux
 const TITLES = [[1, "Débutant"], [3, "Amateur"], [5, "Habitué"], [10, "Confirmé"], [15, "Expert"], [20, "Maître"], [30, "Légende"]];
 const titleOf = (L) => TITLES.filter(([n]) => n <= L).pop()[1];
 
@@ -32,7 +32,7 @@ function dailyQuests(uid, day) {
 }
 
 // ---------- Collection : dés, pièces, cartes, gobelets, pailles ----------
-// Chaque objet se débloque soit en jouant (niveau ou quêtes terminées), soit en l'achetant avec des crédits.
+// Chaque objet se débloque soit en jouant (niveau ou quêtes terminées), soit en l'achetant avec des Jacks.
 // Le dernier de chaque famille ne s'achète pas : il se mérite uniquement avec les quêtes.
 // price 0 = offert à tous ; price null = pas à vendre.
 const CATS = {

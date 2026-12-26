@@ -17,6 +17,7 @@ COMMON_CSS = """<style>
 .topnav{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .topnav a{color:var(--muted);text-decoration:none;font-size:13px;font-weight:500;padding:6px 12px;border:1px solid var(--edge);border-radius:999px;background:var(--card)}
 .topnav a:hover,.topnav a:focus-visible{color:var(--gold-hi);border-color:rgba(226,176,74,.5)}
+.jk{width:1.05em;height:1.05em;vertical-align:-.16em;display:inline-block}
 .age{font-size:12px;color:var(--muted)}
 .wallet #who{color:var(--ink);font-weight:700}
 .refill{border:1px solid rgba(226,176,74,.5);background:transparent;color:var(--gold-hi);font:600 12px var(--body);padding:4px 10px;border-radius:999px;cursor:pointer}
@@ -36,9 +37,9 @@ BODY = """
   <header>
     <div class="brand">
       <div class="logo">{logo}</div>
-      <div><h1>{h1}</h1><div class="tag">Jackpool · crédits virtuels</div></div>
+      <div><h1>{h1}</h1><div class="tag">Jackpool · on joue en Jacks virtuels</div></div>
     </div>
-    <div class="wallet"><a class="lvlchip" id="lvlChip" href="index.html#progression" hidden></a><span id="who">…</span> <span class="chip"><span id="bal">0,00</span> cr</span><button class="refill" id="refill" hidden>Recharger</button></div>
+    <div class="wallet"><a class="lvlchip" id="lvlChip" href="index.html#progression" hidden></a><span id="who">…</span> <span class="chip"><span id="bal">0,00</span> <img class="jk" src="jack-mini.svg" alt="Jacks"></span><button class="refill" id="refill" hidden>Recharger</button></div>
   </header>
 
   <div class="grid">
@@ -73,9 +74,9 @@ BODY = """
     <aside>
       <div class="card jp" id="jpCard">
         <div class="jphead"><h2>{jpname}</h2><span class="pill" id="jpTime">…</span></div>
-        <div class="jpv"><span id="jp">0,00</span> <small>cr</small></div>
+        <div class="jpv"><span id="jp">0,00</span> <img class="jk" src="jack-mini.svg" alt="Jacks"></div>
         <div class="when" id="jpNext"></div>
-        <div class="small">{ticket} · <span id="tkPrice">2</span> cr</div>
+        <div class="small">{ticket} · <span id="tkPrice">2</span> <img class="jk" src="jack-mini.svg" alt="Jacks"></div>
         <div class="tk6" id="tks" style="--cols:{cols}"></div>
         <div class="row"><span>Tes tickets : <b id="tkMine">0</b></span><span>Total : <b id="tkAll">0</b></span></div>
         <div class="note" id="jpMsg"></div>
@@ -110,7 +111,7 @@ BODY = """
 <div class="ov" id="ov" hidden>
   <div class="ovbox" aria-live="polite">
     <span class="pill">{pill}</span>
-    <div class="jpv"><span id="ovPot">0</span> <small>cr</small></div>
+    <div class="jpv"><span id="ovPot">0</span> <img class="jk" src="jack-mini.svg" alt="Jacks"></div>
     <div class="stage big">{stage_big}</div>
     <div class="msg" id="ovMsg"></div>
     <button class="btn" id="ovClose" hidden>Fermer</button>
@@ -243,4 +244,6 @@ shutil.copy(os.path.join(SRC, "client.js"), os.path.join(OUT, "client.js"))
 shutil.copy(os.path.join(SRC, "prog.js"), os.path.join(OUT, "prog.js"))
 shutil.copy(os.path.join(SRC, "index.html"), os.path.join(OUT, "index.html"))
 shutil.copy(os.path.join(SRC, "banque.html"), os.path.join(OUT, "banque.html"))
+for n in ("jack.svg", "jack-mini.svg"):
+    shutil.copy(os.path.join(PARTS, n), os.path.join(OUT, n))
 print("Pages fabriquées dans", OUT)

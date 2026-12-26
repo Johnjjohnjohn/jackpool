@@ -3,6 +3,7 @@
 (function () {
   const $ = (id) => document.getElementById(id);
   const fmt = (c) => (c / 100).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace(",00", "");
+  const jk = (c) => fmt(c) + (Math.abs(c) < 200 ? " Jack" : " Jacks");
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   let send = () => {}, st = null;
 
@@ -129,7 +130,7 @@
     if (s.quests) ways.push(`${s.quests} quêtes terminées`);
     if (s.price === 0) return "Offert à tous";
     if (s.price === null) return `Uniquement par les quêtes : ${ways.join(" ou ")}`;
-    return `${ways.length ? "Gratuit au " + ways.join(" ou avec ") + ", ou " : ""}${fmt(s.price)} cr`;
+    return `${ways.length ? "Gratuit au " + ways.join(" ou avec ") + ", ou " : ""}${jk(s.price)}`;
   }
 
   function untilReset() {
@@ -147,12 +148,12 @@
     const pct = Math.max(0, Math.min(100, ((st.xp - st.cur) / (st.next - st.cur)) * 100));
     const lv = $("pgLevel");
     if (lv) lv.innerHTML = `<div class="lvrow"><div class="badge">${st.level}</div><div class="lvtxt"><b>${esc(st.title)}</b>
-      <span class="muted">${st.xp - st.cur} / ${st.next - st.cur} XP vers le niveau ${st.level + 1} · +${fmt(st.nextReward)} cr à la clé</span></div></div>
+      <span class="muted">${st.xp - st.cur} / ${st.next - st.cur} XP vers le niveau ${st.level + 1} · +${jk(st.nextReward)} à la clé</span></div></div>
       <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pct)}"><i style="width:${pct}%"></i></div>
       <span class="muted">+10 XP par partie, +5 XP par ticket, +50 XP par quête. ${st.questsDone} quête${st.questsDone > 1 ? "s" : ""} terminée${st.questsDone > 1 ? "s" : ""} au total.</span>`;
     const qs = $("pgQuests");
     if (qs) qs.innerHTML = st.quests.map((q) => `<li class="${q.done ? "done" : ""}"><div class="qt"><span>${q.done ? "✓ " : ""}${esc(q.text)}</span>
-      <span class="rw">${q.done ? "Gagné" : q.progress + "/" + q.target} · +${fmt(q.reward)} cr</span></div>
+      <span class="rw">${q.done ? "Gagné" : q.progress + "/" + q.target} · +${jk(q.reward)}</span></div>
       <div class="bar"><i style="width:${(q.progress / q.target) * 100}%"></i></div></li>`).join("");
     const rs = $("pgReset"); if (rs) rs.textContent = untilReset();
     const tabs = $("pgTabs");
@@ -164,7 +165,7 @@
       const on = s.id === (eq[s.cat || "de"]);
       if (on) act = `<span class="eq">✓ Équipé</span>`;
       else if (s.owned) act = `<button data-eq="${s.id}">Utiliser</button>`;
-      else if (s.price) act = `<button class="buy" data-buy="${s.id}">Acheter ${fmt(s.price)} cr</button>`;
+      else if (s.price) act = `<button class="buy" data-buy="${s.id}">Acheter ${jk(s.price)}</button>`;
       else act = `<span class="locked">🔒 À débloquer</span>`;
       return `<div class="skin${on ? " on" : ""}${s.owned ? "" : " lock"}">${preview(s)}<b>${esc(s.name)}</b><span class="how">${s.owned && s.price !== 0 ? "Dans ta collection" : howTo(s)}</span>${act}</div>`;
     }).join("");
@@ -178,7 +179,7 @@
     const msg = $("pgMsg"); if (msg) msg.textContent = "";
     if (b.dataset.buy) {
       const s = st.skins.find((x) => x.id === b.dataset.buy);
-      if (!confirm(`Acheter « ${s.name} » (${st.cats[s.cat]}) pour ${fmt(s.price)} cr ?`)) return;
+      if (!confirm(`Acheter « ${s.name} » (${st.cats[s.cat]}) pour ${jk(s.price)} ?`)) return;
       send({ t: "buyskin", id: s.id });
     } else send({ t: "equip", id: b.dataset.eq });
   });
@@ -198,8 +199,8 @@
       if (!m) return;
       st = m; render();
       for (const ev of m.events || []) {
-        if (ev.t === "quest") toast(`✅ Quête terminée : <b>${esc(ev.text)}</b> · +${fmt(ev.reward)} cr`);
-        else if (ev.t === "level") toast(`⭐ Niveau <b>${ev.level}</b> atteint (${esc(ev.title)}) · +${fmt(ev.reward)} cr`);
+        if (ev.t === "quest") toast(`✅ Quête terminée : <b>${esc(ev.text)}</b> · +${jk(ev.reward)}`);
+        else if (ev.t === "level") toast(`⭐ Niveau <b>${ev.level}</b> atteint (${esc(ev.title)}) · +${jk(ev.reward)}`);
         else if (ev.t === "skin") toast(`🎁 Débloqué : <b>${esc(((m.cats || {})[ev.cat] || "") + " " + ev.name)}</b>${$("pgSkins") ? "" : ` · <a href="index.html#collection" style="color:#FFE3A1">le voir</a>`}`);
         else if (ev.t === "bought") toast(`🎁 <b>${esc((m.skins.find((s) => s.id === ev.id) || {}).name || "")}</b> ajouté à ta collection et équipé`);
       }

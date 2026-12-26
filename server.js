@@ -14,10 +14,10 @@ const progress = require("./progress");
 // ---------- Réglages ----------
 const PORT = process.env.PORT || 3000;
 const ROUND_MS = Number(process.env.ROUND_MS || 60000); // durée d'une partie
-const STAKES = [100, 500, 2000]; // mises en centimes de crédit : 1, 5 et 20 cr
-const TICKET = 200; // prix d'un ticket de super cagnotte : 2 cr
+const STAKES = [100, 500, 2000]; // mises en centimes de Jack : 1, 5 et 20 Jacks
+const TICKET = 200; // prix d'un ticket de super cagnotte : 2 Jacks
 const FEE = 0.05; // commission de 5 %
-const START_BALANCE = 10000; // 100 cr offerts à l'inscription
+const START_BALANCE = 10000; // 100 Jacks offerts à l'inscription
 const DRAW_HOURS = [12, 21]; // tirages des super cagnottes
 const TZ = "Europe/Paris";
 const START_JACKPOT = { pof: 4275, de: 5840, paille: 3120, couleur: 4750, bataille: 3610, gobelets: 5225 };
@@ -465,7 +465,7 @@ wss.on("connection", async (ws, req) => {
       else if (m.t === "ticket") await buyTicket(ws, m);
       else if (m.t === "refill") {
         const r = await db.query("UPDATE users SET balance=$1 WHERE id=$2 AND balance<100 RETURNING balance", [START_BALANCE, ws.user.id]);
-        if (!r.length) throw new Error("La recharge n'est possible que sous 1 cr.");
+        if (!r.length) throw new Error("La recharge n'est possible que sous 1 Jack.");
         await pushBalance(ws.user.id);
       } else if (m.t === "drawnow") {
         if (!ws.user.admin) throw new Error("Réservé à l'administrateur.");

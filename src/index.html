@@ -151,6 +151,10 @@ footer p{margin:0;max-width:60ch}
   </section>
 
   <section class="pgrid" id="progression" aria-label="Ta progression" hidden>
+    <div class="card pg" style="grid-column:1/-1">
+      <h2>Bonus du jour</h2>
+      <div id="pgBonus" style="margin-top:12px"></div>
+    </div>
     <div class="card pg">
       <h2>Ton niveau</h2>
       <div class="pg" id="pgLevel"></div>
@@ -237,7 +241,7 @@ footer p{margin:0;max-width:60ch}
     <img src="jack.svg" alt="Pièce d'or de 1 Jack" width="132" height="132">
     <div>
       <h2>Le Jack, la monnaie de Jackpool</h2>
-      <p><b>Tu en reçois</b> 100 à l'inscription, puis grâce aux quêtes du jour et à chaque niveau.</p>
+      <p><b>Tu en reçois</b> 100 à l'inscription, puis avec le bonus du jour, les quêtes et à chaque niveau.</p>
       <p><b>Tu t'en sers</b> pour miser, prendre des tickets de super cagnotte et agrandir ta collection.</p>
       <p><b>À sec ?</b> Sous 1 Jack, le bouton « Recharger » remet ton solde à 100.</p>
     </div>
@@ -277,7 +281,7 @@ function connect(){
     if(m.t==="auth"&&!m.ok){try{localStorage.removeItem("jp-token")}catch(e){}token=null;ws.onclose=null;showAuth();return}
     if(m.t==="hello"){$("bankLink").hidden=!(m.me.admin||m.bankPublic);me=m.me;jackpots=m.jackpots;nextDraw=m.nextDraw;offset=m.now-Date.now();retry=0;$("walletBox").hidden=false;$("games").classList.remove("locked");$("progression").hidden=false;$("collection").hidden=false;JPProg.update(m.prog)}
     if(m.t==="prog")JPProg.update(m);
-    if(m.t==="error"&&(m.req==="buyskin"||m.req==="equip"))JPProg.error(m.message);
+    if(m.t==="error"&&(m.req==="buyskin"||m.req==="equip"||m.req==="bonus"))JPProg.error(m.message);
     if(m.t==="balance"&&me)me.balance=m.balance;
     if(m.t==="jackpots"){jackpots=m.jackpots;nextDraw=m.nextDraw}
     if(m.t==="biggain")gainToast(m);

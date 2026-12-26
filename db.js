@@ -104,6 +104,9 @@ async function init() {
   await query("ALTER TABLE users ADD COLUMN xp INTEGER NOT NULL DEFAULT 0").catch(() => {});
   await query("ALTER TABLE users ADD COLUMN quests_done INTEGER NOT NULL DEFAULT 0").catch(() => {});
   await query("ALTER TABLE users ADD COLUMN die_skin TEXT NOT NULL DEFAULT 'ivoire'").catch(() => {});
+  // Bonus quotidien : dernier jour récupéré (heure de Paris) et nombre de jours de suite
+  await query("ALTER TABLE users ADD COLUMN bonus_day TEXT NOT NULL DEFAULT ''").catch(() => {});
+  await query("ALTER TABLE users ADD COLUMN bonus_streak INTEGER NOT NULL DEFAULT 0").catch(() => {});
   const more = [
     `CREATE TABLE IF NOT EXISTS quest_progress (user_id TEXT NOT NULL, day TEXT NOT NULL, qid TEXT NOT NULL,
       progress INTEGER NOT NULL, extra TEXT NOT NULL DEFAULT '', done INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (user_id, day, qid))`,

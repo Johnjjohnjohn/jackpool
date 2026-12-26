@@ -31,6 +31,13 @@ function dailyQuests(uid, day) {
   return GROUPS.map((list, i) => list[h[i] % list.length]);
 }
 
+// ---------- Bonus quotidien ----------
+// Un bonus par jour (heure de Paris), qui monte chaque jour de suite. Un jour manqué : on repart au 1er jour.
+const BONUS = [500, 800, 1100, 1400, 1700, 2000]; // 5, 8, 11, 14, 17 puis 20 Jacks (maximum)
+const bonusFor = (streak) => BONUS[Math.min(streak, BONUS.length) - 1];
+const dayBefore = (day) => new Date(Date.parse(day + "T12:00:00Z") - 86400000).toISOString().slice(0, 10);
+const nextStreak = (last, streak, day) => (last === dayBefore(day) ? streak + 1 : 1);
+
 // ---------- Collection : dés, pièces, cartes, gobelets, pailles ----------
 // Chaque objet se débloque soit en jouant (niveau ou quêtes terminées), soit en l'achetant avec des Jacks.
 // Le dernier de chaque famille ne s'achète pas : il se mérite uniquement avec les quêtes.
@@ -126,11 +133,12 @@ function create({ db, parisDay, nextParisMidnight, addFee }) {
   // Tout ce que la page doit afficher pour ce joueur
   async function state(uid) {
     const day = parisDay();
-    const u = (await db.query("SELECT xp, quests_done, die_skin FROM users WHERE id=$1", [uid]))[0];
+    const u = (await db.query("SELECT xp, quests_done, die_skin, bonus_day, bonus_streak FROM users WHERE id=$1", [uid]))[0];
     if (!u) return null;
     const rows = {};
     for (const r of await db.query("SELECT qid, progress, done FROM quest_progress WHERE user_id=$1 AND day=$2", [uid, day])) rows[r.qid] = r;
     const bought = new Set((await db.query("SELECT skin FROM user_skins WHERE user_id=$1", [uid])).map((r) => r.skin));
+    const taken = u.bonus_day === day, streak = taken ? u.bonus_streak : nextStreak(u.bonus_day, u.bonus_streak, day);
     const L = levelOf(u.xp);
     const owns = (s) => bought.has(s.id) || earned(s, L, u.quests_done);
     // Objets équipés (le dé est aussi gardé dans users.die_skin, pour les comptes d'avant)
@@ -143,9 +151,24 @@ function create({ db, parisDay, nextParisMidnight, addFee }) {
       questsDone: u.quests_done, resetAt: nextParisMidnight(),
       quests: dailyQuests(uid, day).map((Q) => ({ id: Q.id, text: Q.text, target: Q.target, reward: Q.reward,
         progress: rows[Q.id] ? rows[Q.id].progress : 0, done: !!(rows[Q.id] && rows[Q.id].done) })),
+      bonus: { taken, streak, amount: bonusFor(streak), next: bonusFor(streak + 1), steps: BONUS },
       skin: equipped.de, equipped, cats: CATS,
       skins: SKINS.map((s) => ({ cat: s.cat, id: s.id, name: s.name, price: s.price, level: s.level || 0, quests: s.quests || 0, owned: owns(s) })),
     };
+  }
+
+  async function claimBonus(uid) {
+    const day = parisDay();
+    return db.tx(async (q) => {
+      const u = (await q.query("SELECT bonus_day, bonus_streak FROM users WHERE id=$1", [uid]))[0];
+      if (!u) throw new Error("Compte introuvable.");
+      const streak = nextStreak(u.bonus_day, u.bonus_streak, day), amount = bonusFor(streak);
+      // La condition sur bonus_day empêche de le prendre deux fois, même avec deux onglets ouverts
+      const r = await q.query("UPDATE users SET bonus_day=$1, bonus_streak=$2, balance=balance+$3 WHERE id=$4 AND bonus_day<>$1 RETURNING balance", [day, streak, amount, uid]);
+      if (!r.length) throw new Error("Tu as déjà pris ton bonus aujourd'hui. Reviens demain !");
+      await q.query("INSERT INTO rewards (id,user_id,kind,amount,created) VALUES ($1,$2,$3,$4,$5)", [crypto.randomUUID(), uid, "bonus " + day, amount, Date.now()]);
+      return { streak, amount };
+    });
   }
 
   async function buySkin(uid, id) {
@@ -177,7 +200,7 @@ function create({ db, parisDay, nextParisMidnight, addFee }) {
     await setEquip(db, uid, SKIN[id]);
   }
 
-  return { apply, state, buySkin, equip };
+  return { apply, state, claimBonus, buySkin, equip };
 }
 
-module.exports = { CATS, create, XP_PLAY, XP_TICKET, XP_QUEST, xpFor, levelOf, levelReward, QUESTS, SKINS, dailyQuests };
+module.exports = { CATS, create, BONUS, bonusFor, nextStreak, XP_PLAY, XP_TICKET, XP_QUEST, xpFor, levelOf, levelReward, QUESTS, SKINS, dailyQuests };

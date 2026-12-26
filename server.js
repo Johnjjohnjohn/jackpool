@@ -487,6 +487,10 @@ wss.on("connection", async (ws, req) => {
         await pushBalance(ws.user.id);
         await pushProg(ws.user.id, [{ t: "bought", id: String(m.id) }]);
         await pushBank();
+      } else if (m.t === "bonus") {
+        const b = await prog.claimBonus(ws.user.id);
+        await pushBalance(ws.user.id);
+        await pushProg(ws.user.id, [{ t: "bonus", streak: b.streak, reward: b.amount }]);
       } else if (m.t === "equip") {
         await prog.equip(ws.user.id, String(m.id));
         await pushProg(ws.user.id);

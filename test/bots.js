@@ -126,6 +126,11 @@ function check(bots, startedRound) {
   const rewardOf = new Map();
   for (const r of rewardRows) rewardOf.set(r.user_id, (rewardOf.get(r.user_id) || 0) + r.amount);
   const rewardsTotal = rewardRows.reduce((a, r) => a + r.amount, 0);
+  const bonusRows = rewardRows.filter((r) => r.kind.startsWith("bonus "));
+  if (bonusRows.length !== BOTS || new Set(bonusRows.map((r) => r.user_id)).size !== BOTS) fail(`Bonus : ${bonusRows.length} payés au lieu de ${BOTS}`);
+  if (bonusRows.some((r) => r.amount !== 500)) fail("Bonus : montant du 1er jour incorrect");
+  const { bonusFor, nextStreak } = require("../progress.js");
+  if (nextStreak("2026-12-31", 3, "2027-01-01") !== 4 || nextStreak("2026-12-30", 3, "2027-01-01") !== 1 || nextStreak("", 0, "2027-01-01") !== 1 || bonusFor(6) !== 2000 || bonusFor(50) !== 2000) fail("Bonus : calcul des jours de suite incorrect");
   const jackpots = all("SELECT game, amount FROM jackpots");
   const rounds = all("SELECT * FROM rounds ORDER BY round");
   const bets = all("SELECT * FROM bets");
@@ -267,6 +272,10 @@ function check(bots, startedRound) {
     await Promise.all(bots.map((b) => b.connect()));
     const admin = new Bot("Admin-test", adminToken);
     await admin.connect();
+
+    // Chaque bot réclame son bonus du jour trois fois d'affilée : un seul doit être payé
+    for (const b of bots) for (let i = 0; i < 3; i++) b.send({ t: "bonus" });
+    await sleep(1500);
 
     // On démarre au début d'un tour
     const startedRound = Math.floor(Date.now() / ROUND_MS) + 1;

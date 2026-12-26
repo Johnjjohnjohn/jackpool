@@ -82,6 +82,11 @@
 .pg .bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#E2B04A,#FFE3A1);transition:width .6s}
 .pg .qhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .pg .qhead h2,.pg .qhead h3{margin:0}
+.bsteps{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.bstep{display:grid;gap:2px;justify-items:center;padding:8px 2px;border-radius:12px;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.04);color:#9AA3B8;font-size:11px;white-space:nowrap}
+.bstep b{font-size:16px;color:#EEF0F6}.bstep.ok b{color:#36d3b7}.bstep.now{border-color:#E2B04A;background:rgba(226,176,74,.14)}.bstep.now b{color:#FFE3A1}
+.bfoot{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:12px}
+.bclaim{border:0;background:linear-gradient(180deg,#FFE3A1,#E2B04A);color:#3d2805;font:700 15px "DM Sans",system-ui,sans-serif;padding:10px 22px;border-radius:999px;cursor:pointer}.bclaim:disabled{opacity:.6}
 .pg ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .pg li{display:grid;gap:6px}
 .pg .qt{display:flex;justify-content:space-between;gap:10px;font-size:14px}
@@ -151,6 +156,14 @@
       <span class="muted">${st.xp - st.cur} / ${st.next - st.cur} XP vers le niveau ${st.level + 1} · +${jk(st.nextReward)} à la clé</span></div></div>
       <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pct)}"><i style="width:${pct}%"></i></div>
       <span class="muted">+10 XP par partie, +5 XP par ticket, +50 XP par quête. ${st.questsDone} quête${st.questsDone > 1 ? "s" : ""} terminée${st.questsDone > 1 ? "s" : ""} au total.</span>`;
+    const bx = $("pgBonus"), bo = st.bonus;
+    if (bx && bo) {
+      const max = bo.steps.length, at = Math.min(bo.streak, max);
+      bx.innerHTML = `<div class="bsteps">${bo.steps.map((v, i) => { const n = i + 1, ok = n < at || (n === at && bo.taken);
+        return `<div class="bstep${ok ? " ok" : n === at ? " now" : ""}"><span>${n === max ? "Jour " + n + "+" : "Jour " + n}</span><b>${ok ? "✓" : fmt(v)}</b></div>`; }).join("")}</div>
+        <div class="bfoot">${bo.taken ? `<span class="muted">C'est pris ! Demain : ${jk(bo.next)}.</span>` : `<button class="bclaim" data-bonus>Prendre ${jk(bo.amount)}</button>`}
+        <span class="muted">${bo.streak > 1 ? `${bo.streak} jours de suite. ` : ""}Un jour manqué, et on repart au jour 1.</span></div>`;
+    }
     const qs = $("pgQuests");
     if (qs) qs.innerHTML = st.quests.map((q) => `<li class="${q.done ? "done" : ""}"><div class="qt"><span>${q.done ? "✓ " : ""}${esc(q.text)}</span>
       <span class="rw">${q.done ? "Gagné" : q.progress + "/" + q.target} · +${jk(q.reward)}</span></div>
@@ -174,6 +187,8 @@
   document.addEventListener("click", (e) => {
     const tb = e.target.closest("[data-tab]");
     if (tb) { tab = tb.dataset.tab; try { localStorage.setItem("jp-coll-tab", tab); } catch (er) {} render(); return; }
+    const bn = e.target.closest("[data-bonus]");
+    if (bn) { bn.disabled = true; send({ t: "bonus" }); setTimeout(() => { bn.disabled = false; }, 3000); return; }
     const b = e.target.closest("[data-buy],[data-eq]");
     if (!b || !st) return;
     const msg = $("pgMsg"); if (msg) msg.textContent = "";
@@ -200,6 +215,7 @@
       st = m; render();
       for (const ev of m.events || []) {
         if (ev.t === "quest") toast(`✅ Quête terminée : <b>${esc(ev.text)}</b> · +${jk(ev.reward)}`);
+        else if (ev.t === "bonus") toast(`🎁 Bonus du jour : <b>+${jk(ev.reward)}</b>${ev.streak > 1 ? ` · ${ev.streak} jours de suite` : ""}`);
         else if (ev.t === "level") toast(`⭐ Niveau <b>${ev.level}</b> atteint (${esc(ev.title)}) · +${jk(ev.reward)}`);
         else if (ev.t === "skin") toast(`🎁 Débloqué : <b>${esc(((m.cats || {})[ev.cat] || "") + " " + ev.name)}</b>${$("pgSkins") ? "" : ` · <a href="index.html#collection" style="color:#FFE3A1">le voir</a>`}`);
         else if (ev.t === "bought") toast(`🎁 <b>${esc((m.skins.find((s) => s.id === ev.id) || {}).name || "")}</b> ajouté à ta collection et équipé`);

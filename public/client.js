@@ -47,7 +47,7 @@
     else if (m.t === "biggain") { gainToast(m); confetti(); }
     else if (m.t === "prog") { if (window.JPProg) JPProg.update(m); }
     else if (m.t === "error") {
-      if ((m.req === "buyskin" || m.req === "equip") && window.JPProg) JPProg.error(m.message);
+      if ((m.req === "buyskin" || m.req === "equip" || m.req === "bonus") && window.JPProg) JPProg.error(m.message);
       else if (m.req === "ticket" || m.req === "drawnow") { $("jpMsg").textContent = m.message; $("jpMsg").className = "note err"; }
       else { $("msg").className = "msg glass lose"; $("msg").textContent = m.message; }
     }

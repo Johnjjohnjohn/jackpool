@@ -109,39 +109,74 @@ footer p{margin:0;max-width:60ch}
 @media (max-width:600px){#lvlChip{display:none!important}.wallet{border-radius:18px}}
 .card{background:var(--card);border:1px solid var(--edge);border-radius:22px;padding:18px}
 .card h2{font-family:var(--display);font-weight:600;font-size:18px;margin:0}
-.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:16px}
 .sechead{display:grid;gap:4px}.sechead p{margin:0;color:var(--muted);font-size:14px}
 .jk{width:1.05em;height:1.05em;vertical-align:-.16em;display:inline-block}
 .jackbox{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center}
 .jackbox>img{width:clamp(84px,22vw,132px);height:auto;filter:drop-shadow(0 10px 18px rgba(0,0,0,.5))}
 .jackbox p{margin:6px 0 0;color:var(--muted);font-size:14px;max-width:65ch}.jackbox p b{color:var(--ink)}
+/* ---------- Le cercle : cave, briques et néons ---------- */
+@font-face{font-family:"Tilt Neon";src:url("tilt-neon.woff2") format("woff2");font-display:swap}
+:root{--bg:#0C0808;--bg2:#170E0D;--card:rgba(19,12,12,.93);--soft:#2A1B19;--edge:rgba(255,214,180,.13);--muted:#B9A79C;--ink:#F6EDE4;--neon:"Tilt Neon","Sora",sans-serif;--rose:#FF4D6D;--ambre:#FFB84D}
+body{position:relative;background:radial-gradient(ellipse 720px 620px at 50% 60px,rgba(255,170,80,.20),transparent 70%),linear-gradient(180deg,rgba(8,4,4,.30),rgba(8,4,4,.82) 900px),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='168'%3E%3Crect width='256' height='168' fill='%23120a09'/%3E%3Crect x='-62.5' y='1.5' width='61' height='25' rx='2' fill='%23331a16'/%3E%3Crect x='1.5' y='1.5' width='61' height='25' rx='2' fill='%232f1915'/%3E%3Crect x='65.5' y='1.5' width='61' height='25' rx='2' fill='%23331a16'/%3E%3Crect x='129.5' y='1.5' width='61' height='25' rx='2' fill='%232b1613'/%3E%3Crect x='193.5' y='1.5' width='61' height='25' rx='2' fill='%23331a16'/%3E%3Crect x='-30.5' y='29.5' width='61' height='25' rx='2' fill='%23251210'/%3E%3Crect x='33.5' y='29.5' width='61' height='25' rx='2' fill='%23381e19'/%3E%3Crect x='97.5' y='29.5' width='61' height='25' rx='2' fill='%232f1915'/%3E%3Crect x='161.5' y='29.5' width='61' height='25' rx='2' fill='%232f1915'/%3E%3Crect x='225.5' y='29.5' width='61' height='25' rx='2' fill='%23251210'/%3E%3Crect x='-62.5' y='57.5' width='61' height='25' rx='2' fill='%23251210'/%3E%3Crect x='1.5' y='57.5' width='61' height='25' rx='2' fill='%23331a16'/%3E%3Crect x='65.5' y='57.5' width='61' height='25' rx='2' fill='%23331a16'/%3E%3Crect x='129.5' y='57.5' width='61' height='25' rx='2' fill='%23331a16'/%3E%3Crect x='193.5' y='57.5' width='61' height='25' rx='2' fill='%23251210'/%3E%3Crect x='-30.5' y='85.5' width='61' height='25' rx='2' fill='%23381e19'/%3E%3Crect x='33.5' y='85.5' width='61' height='25' rx='2' fill='%23381e19'/%3E%3Crect x='97.5' y='85.5' width='61' height='25' rx='2' fill='%232b1613'/%3E%3Crect x='161.5' y='85.5' width='61' height='25' rx='2' fill='%232b1613'/%3E%3Crect x='225.5' y='85.5' width='61' height='25' rx='2' fill='%23381e19'/%3E%3Crect x='-62.5' y='113.5' width='61' height='25' rx='2' fill='%232b1613'/%3E%3Crect x='1.5' y='113.5' width='61' height='25' rx='2' fill='%232f1915'/%3E%3Crect x='65.5' y='113.5' width='61' height='25' rx='2' fill='%232f1915'/%3E%3Crect x='129.5' y='113.5' width='61' height='25' rx='2' fill='%232b1613'/%3E%3Crect x='193.5' y='113.5' width='61' height='25' rx='2' fill='%232b1613'/%3E%3Crect x='-30.5' y='141.5' width='61' height='25' rx='2' fill='%23381e19'/%3E%3Crect x='33.5' y='141.5' width='61' height='25' rx='2' fill='%232f1915'/%3E%3Crect x='97.5' y='141.5' width='61' height='25' rx='2' fill='%23331a16'/%3E%3Crect x='161.5' y='141.5' width='61' height='25' rx='2' fill='%23251210'/%3E%3Crect x='225.5' y='141.5' width='61' height='25' rx='2' fill='%23381e19'/%3E%3C/svg%3E");background-color:var(--bg)}
+.fumee{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.fumee i{position:absolute;width:520px;height:300px;border-radius:50%;background:radial-gradient(closest-side,rgba(230,210,200,.10),transparent);animation:fumee 26s ease-in-out infinite alternate}
+.fumee i:nth-child(1){left:-160px;top:22%}.fumee i:nth-child(2){right:-200px;top:52%;animation-duration:34s;animation-direction:alternate-reverse}
+@keyframes fumee{to{transform:translate(110px,-70px) scale(1.25)}}
+.wrap{position:relative;z-index:1}
+.logo{background:none;box-shadow:none;width:48px;height:48px}.logo img{width:100%;height:100%;display:block}
+h1,h1 span{font-family:var(--neon);font-weight:400}
+.hero{display:grid;justify-content:stretch;justify-items:center;text-align:center;gap:14px;padding:30px 20px 26px;border-color:rgba(255,77,109,.35);background:radial-gradient(420px 220px at 50% 12%,rgba(255,77,109,.16),transparent 70%),var(--card)}
+.enseigne{font:400 clamp(52px,16vw,104px)/1 var(--neon);letter-spacing:.01em;color:#FFE3E8;text-shadow:0 0 6px #FF8CA0,0 0 18px var(--rose),0 0 44px rgba(255,77,109,.75)}
+.enseigne em{font-style:normal;color:#FFF1D6;text-shadow:0 0 6px #FFD08A,0 0 18px var(--ambre),0 0 44px rgba(255,184,77,.7)}
+.enseigne em{animation:neon 9s linear infinite}
+@keyframes neon{0%,91%,93.5%,95%,100%{opacity:1}92%,94.2%{opacity:.45}}
+.hero h2{font-size:clamp(19px,4.6vw,26px);max-width:26ch}.hero p{max-width:54ch;margin-inline:auto}
+.total{text-align:center;justify-items:center;border-top:1px solid var(--edge);padding-top:16px;width:100%}
+@media (max-width:600px){.total{text-align:center}}
+.auth{border-color:rgba(255,184,77,.45);background:var(--card);box-shadow:0 0 50px rgba(255,150,60,.12)}
+.auth h2{font:400 30px/1.1 var(--neon);color:#FFF1D6;text-shadow:0 0 14px rgba(255,184,77,.7)}
+.auth input#invite{font:700 18px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.1em;text-transform:uppercase}
+.game .play{background:transparent;color:#FFD9DF;border:1.5px solid var(--rose);box-shadow:0 0 12px rgba(255,77,109,.45),inset 0 0 10px rgba(255,77,109,.22)}
+.game:hover,.game:focus-visible{border-color:var(--rose)}
+.codes{display:grid;gap:10px;margin:14px 0 0;padding:0;list-style:none}
+.codes li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding:10px 12px;border-radius:14px;border:1px dashed rgba(255,184,77,.45);background:rgba(255,184,77,.05)}
+.codes code{font:700 17px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;color:var(--gold-hi)}
+.codes li.pris{border-style:solid;border-color:var(--edge);background:none}.codes li.pris code{color:var(--muted);text-decoration:line-through;font-weight:500}
+.codes span{color:var(--muted);font-size:14px}
+.codes button,#moreCodes{border:1px solid rgba(255,184,77,.6);background:transparent;color:var(--gold-hi);font:600 14px var(--body);padding:8px 16px;border-radius:999px;cursor:pointer}
+#moreCodes{margin-top:12px}
+@media (prefers-reduced-motion:reduce){.fumee i,.enseigne em{animation:none}}
 </style>
 
+<div class="fumee" aria-hidden="true"><i></i><i></i></div>
 <div class="wrap">
   <header>
     <div class="brand">
-      <div class="logo">J</div>
-      <div><h1>Jack<span>pool</span></h1><div class="tag">Jeux de hasard en cagnotte commune</div></div>
+      <div class="logo"><img src="jack.svg" alt=""></div>
+      <div><h1>Jack<span>pool</span></h1><div class="tag">Le cercle · sur invitation</div></div>
     </div>
     <div class="wallet" id="walletBox" hidden><a class="lvlchip" id="lvlChip" href="#progression" hidden></a><span id="who"></span> <span class="chip"><span id="bal">0,00</span> <img class="jk" src="jack-mini.svg" alt="Jacks"></span><button class="refill" id="refill" hidden>Recharger</button><a class="banklink" id="bankLink" href="banque.html" hidden>🏦 Banque</a><button class="linkbtn" id="logout">Déconnexion</button></div>
   </header>
 
 
   <section class="auth" id="auth" hidden>
-    <div class="tabs" role="group" aria-label="Compte"><button id="tabNew" aria-pressed="true">Créer un compte</button><button id="tabLog" aria-pressed="false">Se connecter</button></div>
-    <h2 id="authTitle">Rejoins la table</h2>
-    <p id="authText">Choisis un pseudo et un mot de passe. Tu reçois 100 Jacks, la monnaie virtuelle de Jackpool.</p>
+    <div class="tabs" role="group" aria-label="Compte"><button id="tabNew" aria-pressed="true">J'ai un code</button><button id="tabLog" aria-pressed="false">Déjà membre</button></div>
+    <h2 id="authTitle">Qui t'envoie ?</h2>
+    <p id="authText">On entre avec le code d'un membre. Une fois à l'intérieur, tu reçois 100 Jacks, la monnaie virtuelle du cercle.</p>
     <form id="authForm">
+      <label id="inviteRow">Code d'invitation<input id="invite" placeholder="JACK-" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="16"></label>
       <label>Pseudo<input id="name" autocomplete="username" maxlength="20" required></label>
       <label>Mot de passe<input id="pass" type="password" autocomplete="new-password" minlength="4" required></label>
       <div class="err" id="authErr"></div>
-      <button class="btn" id="authBtn" type="submit">Créer mon compte</button>
+      <button class="btn" id="authBtn" type="submit">Entrer dans le cercle</button>
     </form>
   </section>
   <section class="hero">
+    <div class="enseigne" aria-hidden="true">Jack<em>pool</em></div>
     <div>
-      <h2>Une partie par minute, une cagnotte partagée entre les gagnants.</h2>
-      <p>Six tables, de 1 chance sur 2 à 1 chance sur 6. Tout le monde mise le même montant, et les gagnants se partagent la cagnotte, moins 5 %. Quand personne ne gagne, elle part dans la super cagnotte du jeu, tirée à 12 h et 21 h.</p>
+      <h2>On n'entre pas ici par hasard.</h2>
+      <p>Une partie par minute, six tables, de 1 chance sur 2 à 1 chance sur 6. Tout le monde mise le même montant, et les gagnants se partagent la cagnotte, moins 5 %. Quand personne ne gagne, elle part dans la super cagnotte du jeu, tirée à 12 h et 21 h.</p>
     </div>
     <div class="total">
       <span class="small">Total des super cagnottes</span>
@@ -163,6 +198,13 @@ footer p{margin:0;max-width:60ch}
       <div class="qhead"><h2>Quêtes du jour</h2><span class="muted" id="pgReset"></span></div>
       <ul id="pgQuests"></ul>
     </div>
+  </section>
+
+  <section class="card" id="cercle" aria-label="Tes invitations" hidden>
+    <h2>Fais entrer quelqu'un</h2>
+    <p class="when" id="cercleTxt" style="margin:6px 0 0;font-size:14px">Tu as trois codes, pas un de plus. Chacun ne sert qu'une fois : choisis bien.</p>
+    <ul class="codes" id="codes"></ul>
+    <button id="moreCodes" hidden>Créer un code de plus (administrateur)</button>
   </section>
 
   <section class="games locked" id="games" aria-label="Les jeux">
@@ -261,25 +303,46 @@ const jk=c=>fmt(c)+(Math.abs(c)<200?" Jack":" Jacks");
 let token=null,mode="new",ws=null,me=null,jackpots={},nextDraw=0,offset=0,retry=0;
 try{token=localStorage.getItem("jp-token")}catch(e){}
 function setMode(m){mode=m;$("tabNew").setAttribute("aria-pressed",m==="new");$("tabLog").setAttribute("aria-pressed",m==="log");
-  $("authTitle").textContent=m==="new"?"Rejoins la table":"Content de te revoir";
-  $("authText").textContent=m==="new"?"Choisis un pseudo et un mot de passe. Tu reçois 100 Jacks, la monnaie virtuelle de Jackpool.":"Entre ton pseudo et ton mot de passe.";
-  $("authBtn").textContent=m==="new"?"Créer mon compte":"Me connecter";$("pass").autocomplete=m==="new"?"new-password":"current-password";$("authErr").textContent=""}
+  $("authTitle").textContent=m==="new"?"Qui t'envoie ?":"Te revoilà";
+  $("authText").textContent=m==="new"?"On entre avec le code d'un membre. Une fois à l'intérieur, tu reçois 100 Jacks, la monnaie virtuelle du cercle.":"Entre ton pseudo et ton mot de passe.";
+  $("inviteRow").hidden=m!=="new";$("authBtn").textContent=m==="new"?"Entrer dans le cercle":"Me connecter";$("pass").autocomplete=m==="new"?"new-password":"current-password";$("authErr").textContent=""}
 $("tabNew").onclick=()=>setMode("new");$("tabLog").onclick=()=>setMode("log");
 $("authForm").addEventListener("submit",async e=>{e.preventDefault();$("authBtn").disabled=true;$("authErr").textContent="";
-  try{const r=await fetch(mode==="new"?"/api/register":"/api/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:$("name").value,pass:$("pass").value})});
+  try{const r=await fetch(mode==="new"?"/api/register":"/api/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:$("name").value,pass:$("pass").value,invite:$("invite").value})});
     const d=await r.json();if(!r.ok)throw new Error(d.error||"Erreur");token=d.token;try{localStorage.setItem("jp-token",token)}catch(e){}start()}
   catch(err){$("authErr").textContent=err.message==="Failed to fetch"?"Le serveur ne répond pas. Réessaie dans une minute.":err.message}
   finally{$("authBtn").disabled=false}});
+// Codes d'invitation : lien direct ?code=JACK-XXXXXX, partage ou copie
+const linkFor=c=>location.origin+"/?code="+c;
+const urlCode=new URLSearchParams(location.search).get("code");
+if(urlCode)$("invite").value=urlCode.slice(0,16).toUpperCase();
+function showInvites(m){
+  $("cercle").hidden=!m.on;$("moreCodes").hidden=!m.admin;
+  if(m.admin)$("cercleTxt").textContent="Chaque membre a trois codes, pas un de plus. Toi, tu peux en créer autant que tu veux. Un code ne sert qu'une fois.";
+  const ul=$("codes");ul.innerHTML="";
+  for(const i of m.list){const li=document.createElement("li"),c=document.createElement("code");c.textContent=i.code;li.append(c);
+    if(i.by){li.className="pris";const s=document.createElement("span");s.textContent=i.by+" est entré avec";li.append(s)}
+    else{const b=document.createElement("button");b.textContent="Inviter";b.onclick=()=>share(i.code,b);li.append(b)}
+    ul.append(li)}
+}
+async function share(code,b){
+  const text="Je te fais entrer à Jackpool, sur invitation. Ton code : "+code+" (il ne sert qu'une fois, 18 ans minimum).";
+  try{if(navigator.share){await navigator.share({title:"Jackpool",text,url:linkFor(code)});return}}catch(e){if(e.name==="AbortError")return}
+  try{await navigator.clipboard.writeText(text+" "+linkFor(code));b.textContent="Copié ✓"}catch(e){prompt("Copie ce lien :",linkFor(code));return}
+  setTimeout(()=>b.textContent="Inviter",2500);
+}
+$("moreCodes").onclick=()=>ws&&ws.readyState===1&&ws.send(JSON.stringify({t:"newinvite"}));
 $("logout").onclick=()=>{try{localStorage.removeItem("jp-token")}catch(e){}location.reload()};
 $("refill").onclick=()=>ws&&ws.readyState===1&&ws.send(JSON.stringify({t:"refill"}));
 JPProg.init(m=>ws&&ws.readyState===1&&ws.send(JSON.stringify(m)));
-function showAuth(){$("progression").hidden=true;$("collection").hidden=true;$("auth").hidden=false;$("walletBox").hidden=true;$("games").classList.add("locked")}
+function showAuth(){$("cercle").hidden=true;$("progression").hidden=true;$("collection").hidden=true;$("auth").hidden=false;$("walletBox").hidden=true;$("games").classList.add("locked")}
 function start(){$("auth").hidden=true;connect()}
 function connect(){
   ws=new WebSocket((location.protocol==="https:"?"wss://":"ws://")+location.host+"/ws?token="+encodeURIComponent(token));
   ws.onmessage=e=>{const m=JSON.parse(e.data);
     if(m.t==="auth"&&!m.ok){try{localStorage.removeItem("jp-token")}catch(e){}token=null;ws.onclose=null;showAuth();return}
-    if(m.t==="hello"){$("bankLink").hidden=!(m.me.admin||m.bankPublic);me=m.me;jackpots=m.jackpots;nextDraw=m.nextDraw;offset=m.now-Date.now();retry=0;$("walletBox").hidden=false;$("games").classList.remove("locked");$("progression").hidden=false;$("collection").hidden=false;JPProg.update(m.prog)}
+    if(m.t==="hello"){$("bankLink").hidden=!(m.me.admin||m.bankPublic);me=m.me;jackpots=m.jackpots;nextDraw=m.nextDraw;offset=m.now-Date.now();retry=0;$("walletBox").hidden=false;$("games").classList.remove("locked");$("progression").hidden=false;$("collection").hidden=false;JPProg.update(m.prog);ws.send(JSON.stringify({t:"invites"}))}
+    if(m.t==="invites"){showInvites(m);return}
     if(m.t==="prog")JPProg.update(m);
     if(m.t==="error"&&(m.req==="buyskin"||m.req==="equip"||m.req==="bonus"))JPProg.error(m.message);
     if(m.t==="balance"&&me)me.balance=m.balance;

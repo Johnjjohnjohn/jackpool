@@ -111,7 +111,22 @@ const hash = (pass, salt) => crypto.scryptSync(pass, salt, 32).toString("hex");
 const newId = () => crypto.randomUUID();
 const NAME_RE = /^[\p{L}\p{N} _.-]{2,20}$/u;
 
-async function register(name, pass) {
+// Entrée sur invitation (INVITES=off pour ouvrir les portes à tous)
+const INVITE_ONLY = process.env.INVITES !== "off";
+const INVITES_EACH = 3;
+const CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // sans I, L, O, 0 ni 1, faciles à confondre
+const newCode = () => "JACK-" + Array.from({ length: 6 }, () => CODE_CHARS[rnd(CODE_CHARS.length)]).join("");
+const cleanCode = (c) => { const x = String(c || "").toUpperCase().replace(/[^A-Z0-9]/g, "").replace(/^JACK(?=.{6}$)/, ""); return "JACK-" + x.slice(0, 12); };
+async function invitesMsg(u) {
+  await db.tx(async (q) => {
+    const n = Number((await q.query("SELECT COUNT(*) AS n FROM invites WHERE owner_id=$1", [u.id]))[0].n);
+    for (let i = n; i < INVITES_EACH; i++) await q.query("INSERT INTO invites (code,owner_id,created) VALUES ($1,$2,$3)", [newCode(), u.id, Date.now() + i]);
+  });
+  const list = await db.query("SELECT i.code, u.name AS by_name FROM invites i LEFT JOIN users u ON u.id=i.used_by WHERE i.owner_id=$1 ORDER BY i.created", [u.id]);
+  return { t: "invites", on: INVITE_ONLY, admin: u.admin, list: list.map((r) => ({ code: r.code, by: r.by_name || null })) };
+}
+
+async function register(name, pass, invite) {
   name = String(name || "").trim();
   pass = String(pass || "");
   if (!NAME_RE.test(name)) throw new Error("Le pseudo doit faire de 2 à 20 caractères (lettres, chiffres, espace, tiret).");
@@ -121,10 +136,14 @@ async function register(name, pass) {
   const user = await db.tx(async (q) => {
     if ((await q.query("SELECT id FROM users WHERE name_key=$1", [key])).length) throw new Error("Ce pseudo est déjà pris.");
     const count = (await q.query("SELECT COUNT(*) AS n FROM users WHERE is_bot=0"))[0].n;
+    const code = cleanCode(invite), needsCode = INVITE_ONLY && Number(count) > 0; // le fondateur entre sans code
+    if (needsCode && !(await q.query("SELECT code FROM invites WHERE code=$1 AND used_by IS NULL", [code])).length)
+      throw new Error("Ce code d'invitation n'est pas valable ou a déjà servi.");
     const salt = crypto.randomBytes(16).toString("hex");
     const u = { id: newId(), name, is_admin: Number(count) === 0 ? 1 : 0 }; // le premier compte créé est administrateur
     await q.query("INSERT INTO users (id,name,name_key,pass,balance,is_admin,created) VALUES ($1,$2,$3,$4,$5,$6,$7)",
       [u.id, name, key, salt + ":" + hash(pass, salt), START_BALANCE, u.is_admin, Date.now()]);
+    if (needsCode) await q.query("UPDATE invites SET used_by=$1, used_at=$2 WHERE code=$3", [u.id, Date.now(), code]);
     return u;
   });
   return newSession(user.id);
@@ -403,7 +422,7 @@ async function boot() {
 
 // ---------- Site web ----------
 const PUBLIC = path.join(__dirname, "public");
-const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon", ".woff2": "font/woff2" };
 
 function readBody(req) {
   return new Promise((ok, ko) => {
@@ -422,7 +441,7 @@ const server = http.createServer(async (req, res) => {
   if (req.method === "POST" && (url.pathname === "/api/register" || url.pathname === "/api/login")) {
     try {
       const body = await readBody(req);
-      const token = url.pathname === "/api/register" ? await register(body.name, body.pass) : await login(body.name, body.pass);
+      const token = url.pathname === "/api/register" ? await register(body.name, body.pass, body.invite) : await login(body.name, body.pass);
       return json(res, 200, { token });
     } catch (e) {
       return json(res, 400, { error: e.message || "Erreur" });
@@ -487,6 +506,11 @@ wss.on("connection", async (ws, req) => {
         await pushBalance(ws.user.id);
         await pushProg(ws.user.id, [{ t: "bought", id: String(m.id) }]);
         await pushBank();
+      } else if (m.t === "invites") send(ws, await invitesMsg(ws.user));
+      else if (m.t === "newinvite") {
+        if (!ws.user.admin) throw new Error("Réservé à l'administrateur.");
+        await db.query("INSERT INTO invites (code,owner_id,created) VALUES ($1,$2,$3)", [newCode(), ws.user.id, Date.now()]);
+        send(ws, await invitesMsg(ws.user));
       } else if (m.t === "bonus") {
         const b = await prog.claimBonus(ws.user.id);
         await pushBalance(ws.user.id);

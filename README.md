@@ -32,6 +32,10 @@ Réglés dans `progress.js`. Les bots n'y participent pas.
 
 Le Jack est la monnaie virtuelle de Jackpool. Il ne s'achète pas et ne s'échange ni contre de l'argent, ni contre une crypto, ni contre des cadeaux. Les montants sont enregistrés en centièmes de Jack. Les dessins de la pièce sont dans `src/parts/jack.svg` (grande) et `src/parts/jack-mini.svg` (icône à côté des montants).
 
+## Entrée sur invitation
+
+Pour créer un compte, il faut un code d'invitation (`JACK-XXXXXX`). Chaque membre en reçoit trois, chaque code ne sert qu'une fois, et l'administrateur peut en créer d'autres depuis l'accueil. Le premier compte entre sans code. Pour ouvrir le site à tous : variable d'environnement `INVITES=off`. Test : `node test/invitations.js`.
+
 ## Règles importantes
 
 - Le **premier compte créé** devient administrateur : il peut lancer un tirage de super cagnotte à tout moment pour faire une démonstration.

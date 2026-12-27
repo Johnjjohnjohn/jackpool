@@ -246,4 +246,5 @@ shutil.copy(os.path.join(SRC, "index.html"), os.path.join(OUT, "index.html"))
 shutil.copy(os.path.join(SRC, "banque.html"), os.path.join(OUT, "banque.html"))
 for n in ("jack.svg", "jack-mini.svg"):
     shutil.copy(os.path.join(PARTS, n), os.path.join(OUT, n))
+shutil.copy(os.path.join(SRC, "fonts", "tilt-neon.woff2"), os.path.join(OUT, "tilt-neon.woff2"))
 print("Pages fabriquées dans", OUT)

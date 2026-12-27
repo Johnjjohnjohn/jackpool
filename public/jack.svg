@@ -1,14 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Pièce de 1 Jack">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Pièce de 1 Jack, usée et frappée à la main">
 <defs>
-<radialGradient id="a" cx=".34" cy=".26" r=".85"><stop offset="0" stop-color="#FFF4CC"/><stop offset=".22" stop-color="#F6CF6A"/><stop offset=".52" stop-color="#DDA543"/><stop offset=".78" stop-color="#B07A24"/><stop offset="1" stop-color="#7A520F"/></radialGradient>
-<linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C08A30"/><stop offset=".5" stop-color="#E9BC5A"/><stop offset="1" stop-color="#FFE7A8"/></linearGradient>
+<radialGradient id="a" cx=".34" cy=".26" r=".9"><stop offset="0" stop-color="#F3DDA0"/><stop offset=".25" stop-color="#D3A448"/><stop offset=".55" stop-color="#A87527"/><stop offset=".8" stop-color="#75490F"/><stop offset="1" stop-color="#3F2608"/></radialGradient>
+<linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8A5C1C"/><stop offset=".5" stop-color="#B98735"/><stop offset="1" stop-color="#E3BE72"/></linearGradient>
+<filter id="w" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".022" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="9" xChannelSelector="R" yChannelSelector="G"/></filter>
+<filter id="g"><feTurbulence type="fractalNoise" baseFrequency=".07" numOctaves="4" seed="3"/><feColorMatrix values="0 0 0 0 .13  0 0 0 0 .07  0 0 0 0 .02  0 0 0 2.600 -1.150"/><feComposite in2="SourceGraphic" operator="in"/></filter>
 </defs>
-<circle cx="100" cy="100" r="97" fill="url(#a)" stroke="#6B470C" stroke-width="3"/>
-<circle cx="100" cy="100" r="86" fill="none" stroke="#7A5212" stroke-width="5" stroke-linecap="round" stroke-dasharray="0 10.007"/>
-<circle cx="100" cy="100" r="76" fill="url(#b)" stroke="#8A5E17" stroke-width="3"/>
+<g filter="url(#w)">
+<circle cx="100" cy="100" r="92" fill="url(#a)" stroke="#2E1B05" stroke-width="3"/>
+<circle cx="100" cy="100" r="81" fill="none" stroke="#4E3008" stroke-width="5" stroke-linecap="round" stroke-dasharray="0 10.180"/>
+<circle cx="102" cy="101" r="70" fill="url(#b)" stroke="#5B390C" stroke-width="3"/>
 <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-<g stroke="#FFEFC0" transform="translate(2 3)" opacity=".85"><path stroke-width="17" d="M88 56H128M112 56V118A24 24 0 0 1 64 118"/><path stroke-width="8" d="M88 88H138"/></g>
-<g stroke="#6B440C"><path stroke-width="17" d="M88 56H128M112 56V118A24 24 0 0 1 64 118"/><path stroke-width="8" d="M88 88H138"/></g>
+<g stroke="#F2D592" transform="translate(2 3)" opacity=".7"><path stroke-width="17" d="M88 56H128M112 56V118A24 24 0 0 1 64 118"/><path stroke-width="8" d="M88 88H138"/></g>
+<g stroke="#3E2506"><path stroke-width="17" d="M88 56H128M112 56V118A24 24 0 0 1 64 118"/><path stroke-width="8" d="M88 88H138"/></g>
 </g>
-<path fill="#6B440C" d="M100 152l3 6.200 6.800.9-5 4.700 1.300 6.700-6.100-3.300-6.100 3.300 1.300-6.700-5-4.700 6.800-.9z"/>
+<circle cx="100" cy="100" r="92" filter="url(#g)" opacity=".75"/>
+<g fill="none" stroke-linecap="round"><path stroke="#FBE7B4" stroke-width="1.300" opacity=".65" d="M42 70l38-24M50 142l22 18M132 140l28-22M146 60l14 22"/><path stroke="#2E1B05" stroke-width="1.200" opacity=".6" d="M43 72l38-24M51 144l22 18M133 142l28-22M58 92l14 34"/></g>
+</g>
 </svg>

@@ -115,6 +115,10 @@ async function init() {
     // Jacks offerts par les quêtes et les passages de niveau (pour pouvoir tout recompter)
     `CREATE TABLE IF NOT EXISTS rewards (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, kind TEXT NOT NULL, amount INTEGER NOT NULL, created BIGINT NOT NULL)`,
   ];
+  more.push(
+    // Codes d'invitation : chaque membre en reçoit trois, chaque code ne sert qu'une fois
+    `CREATE TABLE IF NOT EXISTS invites (code TEXT PRIMARY KEY, owner_id TEXT NOT NULL, used_by TEXT, created BIGINT NOT NULL, used_at BIGINT)`,
+    `CREATE INDEX IF NOT EXISTS invites_owner ON invites (owner_id)`);
   for (const s of more) await query(s);
 }
 

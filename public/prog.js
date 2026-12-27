@@ -82,6 +82,9 @@
 .pg .bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#E2B04A,#FFE3A1);transition:width .6s}
 .pg .qhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .pg .qhead h2,.pg .qhead h3{margin:0}
+.pg .rangs{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:0}
+.pg .rangs li{display:flex;justify-content:space-between;gap:10px;padding:7px 10px;border:0;border-left:2px solid rgba(255,255,255,.14);border-radius:0;font-size:14px;color:#8d7d74}
+.pg .rangs li b{font-weight:500}.pg .rangs li.ok{border-color:#E2B04A;color:#EEF0F6}.pg .rangs li.moi{background:rgba(226,176,74,.13);border-radius:0 10px 10px 0;color:#FFE3A1}.pg .rangs li.moi b{font-weight:700}
 .bsteps{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
 .bstep{display:grid;gap:2px;justify-items:center;padding:8px 2px;border-radius:12px;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.04);color:#9AA3B8;font-size:11px;white-space:nowrap}
 .bstep b{font-size:16px;color:#EEF0F6}.bstep.ok b{color:#36d3b7}.bstep.now{border-color:#E2B04A;background:rgba(226,176,74,.14)}.bstep.now b{color:#FFE3A1}
@@ -155,7 +158,8 @@
     if (lv) lv.innerHTML = `<div class="lvrow"><div class="badge">${st.level}</div><div class="lvtxt"><b>${esc(st.title)}</b>
       <span class="muted">${st.xp - st.cur} / ${st.next - st.cur} XP vers le niveau ${st.level + 1} · +${jk(st.nextReward)} à la clé</span></div></div>
       <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pct)}"><i style="width:${pct}%"></i></div>
-      <span class="muted">+10 XP par partie, +5 XP par ticket, +50 XP par quête. ${st.questsDone} quête${st.questsDone > 1 ? "s" : ""} terminée${st.questsDone > 1 ? "s" : ""} au total.</span>`;
+      <span class="muted">+10 XP par partie, +5 XP par ticket, +50 XP par quête. ${st.questsDone} quête${st.questsDone > 1 ? "s" : ""} terminée${st.questsDone > 1 ? "s" : ""} au total.</span>
+      <ol class="rangs" aria-label="Les rangs du cercle">${(st.ranks || []).map(([n, name], i, a) => `<li class="${st.level >= n ? "ok" : ""}${st.level >= n && (!a[i + 1] || st.level < a[i + 1][0]) ? " moi" : ""}"><b>${esc(name)}</b><span>niv. ${n}</span></li>`).join("")}</ol>`;
     const bx = $("pgBonus"), bo = st.bonus;
     if (bx && bo) {
       const max = bo.steps.length, at = Math.min(bo.streak, max);
@@ -216,7 +220,7 @@
       for (const ev of m.events || []) {
         if (ev.t === "quest") toast(`✅ Quête terminée : <b>${esc(ev.text)}</b> · +${jk(ev.reward)}`);
         else if (ev.t === "bonus") toast(`🎁 Bonus du jour : <b>+${jk(ev.reward)}</b>${ev.streak > 1 ? ` · ${ev.streak} jours de suite` : ""}`);
-        else if (ev.t === "level") toast(`⭐ Niveau <b>${ev.level}</b> atteint (${esc(ev.title)}) · +${jk(ev.reward)}`);
+        else if (ev.t === "level") toast(`⭐ Niveau <b>${ev.level}</b>${(m.ranks || []).some(([n]) => n === ev.level) ? `, nouveau rang : <b>${esc(ev.title)}</b>` : ` (${esc(ev.title)})`} · +${jk(ev.reward)}`);
         else if (ev.t === "skin") toast(`🎁 Débloqué : <b>${esc(((m.cats || {})[ev.cat] || "") + " " + ev.name)}</b>${$("pgSkins") ? "" : ` · <a href="index.html#collection" style="color:#FFE3A1">le voir</a>`}`);
         else if (ev.t === "bought") toast(`🎁 <b>${esc((m.skins.find((s) => s.id === ev.id) || {}).name || "")}</b> ajouté à ta collection et équipé`);
       }

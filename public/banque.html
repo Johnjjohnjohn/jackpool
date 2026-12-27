@@ -63,6 +63,7 @@ td.t{font-weight:700;color:var(--gold-hi)}
 .ghostbtn:hover,.ghostbtn:focus-visible{background:rgba(226,176,74,.12)}
 .jk{width:1.05em;height:1.05em;vertical-align:-.16em;display:inline-block}
 </style>
+<link rel="stylesheet" href="cave.css">
 </head><body>
 <div class="wrap">
   <nav class="topnav"><a href="index.html">← Accueil</a><span class="live" id="live"><i></i><span id="liveTxt">Connexion…</span></span></nav>
@@ -116,7 +117,7 @@ td.t{font-weight:700;color:var(--gold-hi)}
 const $ = (id) => document.getElementById(id);
 const fmt = (c) => (c / 100).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const jk = (c) => fmt(c) + (Math.abs(c) < 200 ? " Jack" : " Jacks");
-const NAMES = { pof: "Pile ou face", de: "Dé", paille: "Courte paille", couleur: "La Couleur", bataille: "La Bataille", gobelets: "Les gobelets" };
+const NAMES = { pof: "Pile ou face", de: "Dé", paille: "Courte paille", couleur: "La Couleur", bataille: "La Bataille", gobelets: "Les gobelets", coffre: "La table du fond" };
 let token = null, ws = null, retry = 0, admin = false, isPublic = false;
 function deny() { $("main").hidden = true; $("main").style.display = "none"; $("deny").hidden = false; live(false, "Page masquée"); ws.onclose = null; ws.close(); }
 try { token = localStorage.getItem("jp-token"); } catch (e) {}

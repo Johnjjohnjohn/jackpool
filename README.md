@@ -19,7 +19,7 @@ Version de test de Jackpool : six jeux de hasard en cagnotte commune, joués ave
 
 Réglés dans `progress.js`. Les bots n'y participent pas.
 
-- **Expérience** : +10 XP par partie jouée (quelle que soit la mise), +5 XP par ticket de super cagnotte, +50 XP par quête terminée. Chaque niveau rapporte 10 Jacks, et 50 Jacks tous les 5 niveaux. Titres : Débutant, Amateur (niv. 3), Habitué (5), Confirmé (10), Expert (15), Maître (20), Légende (30).
+- **Expérience** : +10 XP par partie jouée (quelle que soit la mise), +5 XP par ticket de super cagnotte, +50 XP par quête terminée. Chaque niveau rapporte 10 Jacks, et 50 Jacks tous les 5 niveaux. Rangs : l'Inconnu, le Visage connu (niv. 3), l'Initié (5), l'Affranchi (10), le Bras droit (15), le Parrain de table (20), la Légende (30).
 - **Quêtes du jour** : 3 par joueur et par jour (une générale, une sur un jeu précis, une « défi »), renouvelées à minuit (heure de Paris). Récompenses de 3 à 10 Jacks.
 - **Bonus quotidien** : 5 Jacks le 1er jour, puis 8, 11, 14, 17 et 20 (maximum) les jours suivants. Un jour manqué fait repartir au 1er jour. Le jour change à minuit (heure de Paris).
 - **Collection** (5 familles, chacune utilisée à sa table) : dés (Dé), pièces (Pile ou face), dos de cartes (Couleur et Bataille), gobelets (Gobelets) et pailles (Courte paille). Dans chaque famille, un objet est offert, trois se débloquent par le niveau ou les quêtes ou s'achètent avec des Jacks, et le dernier (Diamant, Obsidienne, Nacre, Cristal, Arc-en-ciel) ne se gagne qu'avec les quêtes. Le catalogue complet est dans `progress.js`. Les achats apparaissent sur la page Banque (« boutique »).
@@ -35,6 +35,10 @@ Le Jack est la monnaie virtuelle de Jackpool. Il ne s'achète pas et ne s'échan
 ## Entrée sur invitation
 
 Pour créer un compte, il faut un code d'invitation (`JACK-XXXXXX`). Chaque membre en reçoit trois, chaque code ne sert qu'une fois, et l'administrateur peut en créer d'autres depuis l'accueil. Le premier compte entre sans code. Pour ouvrir le site à tous : variable d'environnement `INVITES=off`. Test : `node test/invitations.js`.
+
+## La table du fond (cachée)
+
+Réglée dans `cave.js`. Un joueur la trouve en touchant trois fois la vieille pièce de l'accueil, puis en répondant à l'énigme de la semaine (elle change le lundi à minuit). Jeu : huit clés, un coffre. Ouverte le vendredi et le samedi de 21 h à 1 h (heure de Paris). L'administrateur y a toujours accès, voit la réponse et peut l'ouvrir hors horaires depuis l'accueil. Les bots n'y jouent que lorsqu'elle est ouverte. Pour les tests : `CAVE=always`. Test : `node test/cave.js`.
 
 ## Règles importantes
 

@@ -10,7 +10,7 @@ const XP_QUEST = 50;  // par quête terminée
 const xpFor = (L) => 25 * L * (L - 1); // expérience totale pour atteindre le niveau L (1 : 0, 2 : 50, 3 : 150, 5 : 500, 10 : 2 250)
 function levelOf(xp) { let L = 1; while (xpFor(L + 1) <= xp) L++; return L; }
 const levelReward = (L) => (L % 5 === 0 ? 5000 : 1000); // 10 Jacks par niveau, 50 Jacks tous les 5 niveaux
-const TITLES = [[1, "Débutant"], [3, "Amateur"], [5, "Habitué"], [10, "Confirmé"], [15, "Expert"], [20, "Maître"], [30, "Légende"]];
+const TITLES = [[1, "L'Inconnu"], [3, "Le Visage connu"], [5, "L'Initié"], [10, "L'Affranchi"], [15, "Le Bras droit"], [20, "Le Parrain de table"], [30, "La Légende"]];
 const titleOf = (L) => TITLES.filter(([n]) => n <= L).pop()[1];
 
 // ---------- Quêtes du jour ----------
@@ -147,7 +147,7 @@ function create({ db, parisDay, nextParisMidnight, addFee }) {
     for (const r of await db.query("SELECT cat, item FROM equipped WHERE user_id=$1", [uid])) if (SKIN[r.item] && SKIN[r.item].cat === r.cat) equipped[r.cat] = r.item;
     for (const c in equipped) if (!owns(SKIN[equipped[c]])) equipped[c] = DEFAULT[c];
     return {
-      t: "prog", xp: u.xp, level: L, title: titleOf(L), cur: xpFor(L), next: xpFor(L + 1), nextReward: levelReward(L + 1),
+      t: "prog", xp: u.xp, level: L, title: titleOf(L), ranks: TITLES, cur: xpFor(L), next: xpFor(L + 1), nextReward: levelReward(L + 1),
       questsDone: u.quests_done, resetAt: nextParisMidnight(),
       quests: dailyQuests(uid, day).map((Q) => ({ id: Q.id, text: Q.text, target: Q.target, reward: Q.reward,
         progress: rows[Q.id] ? rows[Q.id].progress : 0, done: !!(rows[Q.id] && rows[Q.id].done) })),

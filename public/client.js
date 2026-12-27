@@ -11,6 +11,7 @@
   if (!token) { location.replace("index.html"); return; }
 
   let ws = null, retry = 0, me = null, stakes = [100, 500, 2000], TICKET = 200, FEE = 0.05, offset = 0, roundMs = 60000;
+  let cave = null; // table du fond : ouverte ou fermée
   let lvl = 0, table = null, phase = "bet", last = null, tickets = { counts: {}, mine: {} }, jackpots = {}, nextDraw = 0, drawing = false;
   try { const l = Number(localStorage.getItem("jp-lvl-" + G.key)); if ([0, 1, 2].includes(l)) lvl = l; } catch (e) {}
 
@@ -46,6 +47,7 @@
     else if (m.t === "bigdraw") { if (m.game === G.key) onBigDraw(m); }
     else if (m.t === "biggain") { gainToast(m); confetti(); }
     else if (m.t === "prog") { if (window.JPProg) JPProg.update(m); }
+    else if (m.t === "cave") { if (G.key === "coffre") { if (!m.found) { location.replace("index.html"); return; } cave = m; } }
     else if (m.t === "error") {
       if ((m.req === "buyskin" || m.req === "equip" || m.req === "bonus") && window.JPProg) JPProg.error(m.message);
       else if (m.req === "ticket" || m.req === "drawnow") { $("jpMsg").textContent = m.message; $("jpMsg").className = "note err"; }
@@ -91,13 +93,15 @@
     if (me) { $("bal").textContent = fmt(me.balance); $("refill").hidden = me.balance >= 100; }
     document.querySelectorAll(".lvl").forEach((b, i) => { b.setAttribute("aria-pressed", i === lvl); });
     const stake = stakes[lvl];
-    const left = secsLeft(), open = phase === "bet" && table && left > 1;
+    const left = secsLeft(), shut = !!cave && !cave.open, open = phase === "bet" && table && left > 1 && !shut;
     $("timer").textContent = phase === "bet" && table ? left : "…";
     const roundS = roundMs / 1000;
+    $("ferme").hidden = !shut; $("picks").hidden = shut; $("msg").hidden = shut;
+    if (shut) $("fermeTxt").textContent = "La table du fond ouvre " + new Date(cave.opens).toLocaleString("fr-FR", { weekday: "long", hour: "numeric", timeZone: "Europe/Paris" }).replace(/ à | (?=\d)/, " à ") + ".";
     $("arc").style.strokeDashoffset = 201 * (1 - (phase === "bet" && table ? Math.min(1, left / roundS) : 0));
     $("arc").style.stroke = left <= 10 && phase === "bet" ? "var(--face)" : "var(--gold)";
     const ph = $("phase"); ph.className = "phase " + (phase === "flip" ? "flip" : phase === "result" ? "res" : "bet");
-    ph.textContent = !table ? "Connexion…" : phase === "bet" ? (left > 1 ? "Mises ouvertes" : "Mises fermées") : phase === "flip" ? G.drawing : "Résultat";
+    ph.textContent = !table ? "Connexion…" : phase === "bet" ? shut ? "Table fermée" : (left > 1 ? "Mises ouvertes" : "Mises fermées") : phase === "flip" ? G.drawing : "Résultat";
     $("sub").textContent = phase === "bet" ? `Mise : ${jk(stake).replace(",00", "")}` : "Nouveau tour dans un instant";
     const bets = table ? table.bets : [], cnt = (k) => bets.filter((b) => b.choice === k).length, mine = myBet();
     const pot = phase !== "bet" && last ? last.pot : bets.length * stake;
@@ -121,7 +125,7 @@
     $("tkPrice").textContent = fmt(TICKET).replace(",00", "");
     G.OUT.forEach((k) => {
       const c = tickets.counts[k] || 0, m = tickets.mine[k] || 0;
-      $("tkn" + k).textContent = c + (m ? ` (${m})` : ""); $("tk" + k).disabled = drawing;
+      $("tkn" + k).textContent = c + (m ? ` (${m})` : ""); $("tk" + k).disabled = drawing || shut;
     });
     const all = Object.values(tickets.counts).reduce((a, b) => a + b, 0), minet = Object.values(tickets.mine).reduce((a, b) => a + b, 0);
     $("tkMine").textContent = minet; $("tkAll").textContent = all;
@@ -168,7 +172,7 @@
 
   // ---------- Gain de super cagnotte remporté sur un autre jeu ----------
   const GAME_NAMES = { pof: ["Pile ou face", "pile-ou-face.html"], de: ["Dé", "de-cagnotte.html"], paille: ["Courte paille", "courte-paille.html"],
-    couleur: ["La Couleur", "la-couleur.html"], bataille: ["La Bataille", "la-bataille.html"], gobelets: ["Les gobelets", "les-gobelets.html"] };
+    couleur: ["La Couleur", "la-couleur.html"], bataille: ["La Bataille", "la-bataille.html"], gobelets: ["Les gobelets", "les-gobelets.html"], coffre: ["La table du fond", "table-du-fond.html"] };
   function gainToast(m) {
     if (!$("gainCss")) {
       const st = document.createElement("style"); st.id = "gainCss";

@@ -245,14 +245,16 @@ li.n{color:var(--gold-hi);border-color:rgba(226,176,74,.35)}
 .pick.num.pile strong{color:var(--pile)!important}.pick.num.face strong{color:var(--face)!important}
 .dot.pile{background:var(--pile);color:#0A0E19}.dot.face{background:var(--face);color:#0A0E19}
 </style>
+<link rel="stylesheet" href="cave.css">
 </head><body>
+<div class="fumee" aria-hidden="true"><i></i><i></i></div>
 <div class="status" id="status" hidden></div>
 <canvas id="confetti"></canvas>
 <div class="wrap">
   <nav class="topnav"><a href="index.html">← Tous les jeux</a><span class="age">18+ · Jouer comporte des risques</span></nav>
   <header>
     <div class="brand">
-      <div class="logo">3</div>
+      <div class="logo"><img src="jack.svg" alt=""></div>
       <div><h1>La <span class="o">Courte</span> Paille</h1><div class="tag">Jackpool · on joue en Jacks virtuels</div></div>
     </div>
     <div class="wallet"><a class="lvlchip" id="lvlChip" href="index.html#progression" hidden></a><span id="who">…</span> <span class="chip"><span id="bal">0,00</span> <img class="jk" src="jack-mini.svg" alt="Jacks"></span><button class="refill" id="refill" hidden>Recharger</button></div>
@@ -279,6 +281,7 @@ li.n{color:var(--gold-hi);border-color:rgba(226,176,74,.35)}
       <div class="stage"><div class="holder" id="mainHold"></div></div>
       
       <div class="picks3" id="picks" style="--cols:3" role="group" aria-label="Faire son choix"></div>
+      <div class="ferme glass" id="ferme" hidden><b>Porte fermée</b><span class="sub" id="fermeTxt"></span></div>
       <div class="msg glass" id="msg"></div>
       <div class="pot glass">
         <div><span class="small">Cagnotte</span><b id="pot">0</b></div>

@@ -104,6 +104,8 @@ async function init() {
   await query("ALTER TABLE users ADD COLUMN xp INTEGER NOT NULL DEFAULT 0").catch(() => {});
   await query("ALTER TABLE users ADD COLUMN quests_done INTEGER NOT NULL DEFAULT 0").catch(() => {});
   await query("ALTER TABLE users ADD COLUMN die_skin TEXT NOT NULL DEFAULT 'ivoire'").catch(() => {});
+  // Table du fond : dernière semaine où le joueur a trouvé le mot de passe
+  await query("ALTER TABLE users ADD COLUMN cave_week INTEGER NOT NULL DEFAULT 0").catch(() => {});
   // Bonus quotidien : dernier jour récupéré (heure de Paris) et nombre de jours de suite
   await query("ALTER TABLE users ADD COLUMN bonus_day TEXT NOT NULL DEFAULT ''").catch(() => {});
   await query("ALTER TABLE users ADD COLUMN bonus_streak INTEGER NOT NULL DEFAULT 0").catch(() => {});

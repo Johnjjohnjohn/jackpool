@@ -1,0 +1,21 @@
+<style>
+/* La table du fond : mur de béton, porte de coffre ronde, huit clés */
+.scene{background:radial-gradient(ellipse 60% 42% at 50% 34%,rgba(255,176,90,.30),transparent 75%),repeating-linear-gradient(90deg,rgba(0,0,0,.32) 0 2px,transparent 2px 110px),linear-gradient(180deg,#2b2623,#15110f 70%,#0b0807)}
+.stage{height:220px}
+.vault{position:relative;width:186px;height:186px;border-radius:50%;transform-style:preserve-3d;background:#0d0a08;box-shadow:0 0 0 12px #4b4642,0 0 0 15px #1c1917,0 18px 34px 12px rgba(0,0,0,.55)}
+.vin{position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle,#FFE9B0,#E2A63A 42%,#6e4408 78%,#1d1003)}
+.vin b{font:700 82px/1 var(--engrave);color:#3d2508;text-shadow:0 2px 0 rgba(255,238,195,.65)}
+.vdoor{position:absolute;inset:0;border-radius:50%;transform-origin:0 50%;transition:transform 1s cubic-bezier(.4,.05,.2,1);display:grid;place-items:center;
+  background:radial-gradient(circle at 34% 26%,#d8d4cf,#96908a 34%,#5c5753 68%,#2f2b28);box-shadow:inset 0 0 0 6px rgba(20,16,14,.5),inset 0 0 0 9px rgba(255,255,255,.16);backface-visibility:hidden}
+.vdoor::before{content:"";position:absolute;inset:15px;border-radius:50%;background:repeating-conic-gradient(rgba(25,20,18,.85) 0 5deg,transparent 5deg 45deg);-webkit-mask:radial-gradient(circle,transparent 63%,#000 64%);mask:radial-gradient(circle,transparent 63%,#000 64%)}
+.wheel{width:94px;height:94px;border-radius:50%;border:9px solid #b98a34;box-shadow:0 5px 12px rgba(0,0,0,.55),inset 0 3px 6px rgba(0,0,0,.5);position:relative}
+.wheel i{position:absolute;left:50%;top:-14px;bottom:-14px;width:9px;margin-left:-4.5px;border-radius:9px;background:linear-gradient(90deg,#7a5310,#f0c768 45%,#8f6118)}
+.wheel i:nth-child(2){transform:rotate(60deg)}.wheel i:nth-child(3){transform:rotate(120deg)}
+.vault.spin .wheel{animation:roue 1.8s cubic-bezier(.45,0,.2,1)}
+.vault.open .vdoor{transform:rotateY(-104deg)}
+.vault.open{box-shadow:0 0 0 12px #4b4642,0 0 0 15px #1c1917,0 0 60px 22px rgba(255,190,90,.42)}
+.stage.big .vault{zoom:1.15}
+@keyframes roue{to{transform:rotate(780deg)}}
+.pick svg.key{width:15px;height:15px;vertical-align:-2px;margin-right:3px;fill:none;stroke:var(--gold);stroke-width:2;stroke-linecap:round}
+@media (prefers-reduced-motion:reduce){.vault.spin .wheel{animation:none}.vdoor{transition:none}}
+</style>

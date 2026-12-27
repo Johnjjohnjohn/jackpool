@@ -22,9 +22,9 @@ const DBFILE = path.join(DIR, "test.db");
 
 // Mêmes règles que le site
 const STAKES = [100, 500, 2000], TICKET = 200, FEE = 0.05, START = 10000;
-const START_JACKPOT = { pof: 4275, de: 5840, paille: 3120, couleur: 4750, bataille: 3610, gobelets: 5225 };
-const OUT = { pof: ["P", "F"], de: ["1", "2", "3", "4", "5", "6"], paille: ["1", "2", "3"], couleur: ["H", "D", "C", "S"], bataille: ["G", "D"], gobelets: ["1", "2", "3", "4", "5"] };
-const NAMES = { pof: "Pile ou face", de: "Dé", paille: "Courte paille", couleur: "La Couleur", bataille: "La Bataille", gobelets: "Les gobelets" };
+const START_JACKPOT = { pof: 4275, de: 5840, paille: 3120, couleur: 4750, bataille: 3610, gobelets: 5225, coffre: 7700 };
+const OUT = { pof: ["P", "F"], de: ["1", "2", "3", "4", "5", "6"], paille: ["1", "2", "3"], couleur: ["H", "D", "C", "S"], bataille: ["G", "D"], gobelets: ["1", "2", "3", "4", "5"], coffre: ["1", "2", "3", "4", "5", "6", "7", "8"] };
+const NAMES = { pof: "Pile ou face", de: "Dé", paille: "Courte paille", couleur: "La Couleur", bataille: "La Bataille", gobelets: "Les gobelets", coffre: "La table du fond" };
 const GAMES = Object.keys(OUT);
 
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
@@ -36,7 +36,7 @@ const fail = (m) => problems.push(m);
 // ---------- Serveur privé ----------
 function startServer() {
   const srv = spawn(process.execPath, [path.join(__dirname, "..", "server.js")], {
-    env: { ...process.env, DATABASE_URL: "", BOTS_PER_TABLE: "0", INVITES: "off", PORT: String(PORT), ROUND_MS: String(ROUND_MS), SQLITE_FILE: DBFILE },
+    env: { ...process.env, DATABASE_URL: "", BOTS_PER_TABLE: "0", INVITES: "off", CAVE: "always", PORT: String(PORT), ROUND_MS: String(ROUND_MS), SQLITE_FILE: DBFILE },
     stdio: ["ignore", "pipe", "pipe"],
   });
   srv.stderr.on("data", (d) => { const s = String(d); if (!/ExperimentalWarning|--trace-warnings/.test(s)) fail("Erreur du serveur : " + s.trim()); });
@@ -73,6 +73,7 @@ class Bot {
   send(m) { if (this.ws.readyState === 1) this.ws.send(JSON.stringify(m)); }
   on(m) {
     if (m.t === "balance") this.balance = m.balance;
+    else if (m.t === "cave") this.riddle = m.riddle;
     else if (m.t === "table" && m.round > this.round) { this.round = m.round; this.newRound(m); }
     else if (m.t === "result" && m.game === this.game && m.lvl === this.lvl) this.onResult(m);
     else if (m.t === "bigdraw" && m.mine && m.mine.gain) this.notified.push({ game: m.game, gain: m.mine.gain, live: true });
@@ -273,6 +274,11 @@ function check(bots, startedRound) {
     const admin = new Bot("Admin-test", adminToken);
     await admin.connect();
 
+    // Chaque bot trouve le mot de passe de la table du fond (l'énigme donne la réponse), puis revient à sa table
+    const { RIDDLES } = require("../cave.js");
+    for (const b of bots) { b.send({ t: "cavepass", word: RIDDLES.find((r) => r.q === b.riddle).words[0] }); }
+    await sleep(500);
+    for (const b of bots) b.send({ t: "sub", game: b.game, lvl: b.lvl });
     // Chaque bot réclame son bonus du jour trois fois d'affilée : un seul doit être payé
     for (const b of bots) for (let i = 0; i < 3; i++) b.send({ t: "bonus" });
     await sleep(1500);
@@ -295,7 +301,7 @@ function check(bots, startedRound) {
     for (const b of bots.slice(10)) { b.game = pick(GAMES); b.send({ t: "sub", game: b.game, lvl: 0 }); }
     await sleep(500);
 
-    // Tirage des six super cagnottes
+    // Tirage des super cagnottes
     console.log("\nTirage des super cagnottes…");
     for (const g of GAMES) { admin.send({ t: "drawnow", game: g }); await sleep(400); }
     await sleep(1500);

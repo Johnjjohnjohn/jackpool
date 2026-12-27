@@ -57,6 +57,7 @@ async function startBots(api) {
     const round = api.currentRound();
     if (b.round === round) return;
     b.round = round;
+    if (!api.isOpen(b.game)) return; // table du fond fermée
     if (Math.random() < 0.15) return; // passe ce tour
     const closes = (round + 1) * ROUND_MS;
     const delay = 2000 + Math.random() * Math.max(1000, closes - Date.now() - 6000);

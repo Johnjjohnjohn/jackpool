@@ -10,6 +10,7 @@ const { WebSocketServer } = require("ws");
 const db = require("./db");
 const { startBots } = require("./bots");
 const progress = require("./progress");
+const caveLib = require("./cave");
 
 // ---------- Réglages ----------
 const PORT = process.env.PORT || 3000;
@@ -20,7 +21,7 @@ const FEE = 0.05; // commission de 5 %
 const START_BALANCE = 10000; // 100 Jacks offerts à l'inscription
 const DRAW_HOURS = [12, 21]; // tirages des super cagnottes
 const TZ = "Europe/Paris";
-const START_JACKPOT = { pof: 4275, de: 5840, paille: 3120, couleur: 4750, bataille: 3610, gobelets: 5225 };
+const START_JACKPOT = { pof: 4275, de: 5840, paille: 3120, couleur: 4750, bataille: 3610, gobelets: 5225, coffre: 7700 };
 
 // ---------- Les jeux ----------
 const SUITS = ["H", "D", "C", "S"];
@@ -40,6 +41,7 @@ const GAMES = {
   couleur: { out: SUITS, draw() { const c = deck()[0]; return { win: c.s, c }; } },
   bataille: { out: ["G", "D"], draw() { const d = deck(), l = d[0], r = d[1]; return { l, r, win: l.v > r.v ? "G" : r.v > l.v ? "D" : null }; } },
   gobelets: { out: ["1", "2", "3", "4", "5"], draw() { return { win: pick(this.out) }; } },
+  coffre: { hidden: true, out: ["1", "2", "3", "4", "5", "6", "7", "8"], draw() { return { win: pick(this.out) }; } }, // la table du fond
 };
 
 // ---------- Heure de Paris ----------
@@ -62,6 +64,35 @@ const parisDay = (ms = Date.now()) => new Intl.DateTimeFormat("en-CA", { timeZon
 function nextParisMidnight(t = Date.now()) {
   const local = new Date(t + tzOffset(t));
   return parisToUtc(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate() + 1, 0);
+}
+
+// ---------- La table du fond (cachée) ----------
+const cave = caveLib.create({ tzOffset, always: process.env.CAVE === "always" });
+let caveForce = false; // l'administrateur peut l'ouvrir en dehors des horaires
+const caveOpen = () => caveForce || cave.scheduled(Date.now());
+const caveFound = (u) => !!u && (u.admin || u.bot || u.caveWeek === cave.week());
+function checkCave(game, u) {
+  if (!GAMES[game] || !GAMES[game].hidden) return;
+  if (!caveFound(u)) throw new Error("Table inconnue.");
+  if (!caveOpen()) throw new Error("La table du fond est fermée pour l'instant.");
+}
+function caveMsg(u) {
+  const r = cave.riddle(), found = caveFound(u), at = cave.nextChange(), sched = cave.scheduled(Date.now());
+  return { t: "cave", found, riddle: r.q, ...(found ? { open: caveOpen(), opens: sched ? 0 : at, closes: sched ? at : 0 } : {}),
+    ...(u.admin ? { admin: true, answer: r.words[0], force: caveForce } : {}) };
+}
+const pushCave = () => { for (const c of clients) if (c.user) send(c, caveMsg(c.user)); };
+let caveWas = null; // pour prévenir les joueurs à l'ouverture, à la fermeture et au changement d'énigme
+function watchCave() { const now = caveOpen() + ":" + cave.week(); if (caveWas !== null && now !== caveWas) pushCave(); caveWas = now; }
+const caveTries = new Map(); // essais récents par joueur : 6 par minute au maximum
+async function tryCave(ws, word) {
+  const u = ws.user, now = Date.now(), t = (caveTries.get(u.id) || []).filter((x) => now - x < 60000);
+  if (t.length >= 6) throw new Error("Doucement ! Attends une minute avant de frapper à nouveau.");
+  t.push(now); caveTries.set(u.id, t);
+  if (!cave.guess(word)) throw new Error("Rien ne bouge derrière le mur. Ce n'est pas le bon mot.");
+  caveTries.delete(u.id);
+  await db.query("UPDATE users SET cave_week=$1 WHERE id=$2", [cave.week(), u.id]);
+  for (const c of clients) if (c.user && c.user.id === u.id) { c.user.caveWeek = cave.week(); send(c, { ...caveMsg(c.user), just: c === ws }); }
 }
 
 // ---------- Banque : commission encaissée ----------
@@ -163,7 +194,7 @@ async function newSession(userId) {
 }
 async function userFromToken(token) {
   if (!token) return null;
-  const r = await db.query("SELECT u.id,u.name,u.balance,u.is_admin FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token=$1", [String(token)]);
+  const r = await db.query("SELECT u.id,u.name,u.balance,u.is_admin,u.cave_week FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token=$1", [String(token)]);
   return r[0] || null;
 }
 
@@ -215,6 +246,7 @@ async function placeBet(c, { game, lvl, choice }) {
   lvl = Number(lvl);
   if (!G || !(lvl in STAKES)) throw new Error("Table inconnue.");
   if (choice !== null && !G.out.includes(choice)) throw new Error("Choix invalide.");
+  if (choice !== null) checkCave(game, c.user); // annuler sa mise reste toujours possible
   if (Date.now() > (currentRound + 1) * ROUND_MS - 800) throw new Error("Les mises sont fermées pour ce tour.");
   const key = game + ":" + lvl, t = tables[key], uid = c.user.id, round = currentRound, stake = STAKES[lvl];
   const prev = t.bets.get(uid);
@@ -297,6 +329,7 @@ async function settleRound(round) {
 async function buyTicket(c, { game, choice }) {
   const G = GAMES[game];
   if (!G || !G.out.includes(choice)) throw new Error("Choix invalide.");
+  checkCave(game, c.user);
   const add = Math.round(TICKET * (1 - FEE));
   let events = [];
   await db.tx(async (q) => {
@@ -367,6 +400,7 @@ async function tick() {
   if (busy) return;
   busy = true;
   try {
+    watchCave();
     const r = Math.floor(Date.now() / ROUND_MS);
     if (r !== currentRound) {
       const ended = currentRound;
@@ -409,9 +443,11 @@ async function boot() {
   nextDraw = nextDrawAfter(last.length ? Number(last[0].value) : Date.now());
   const bp = await db.query("SELECT value FROM meta WHERE key='bankPublic'");
   bankPublic = bp.length ? bp[0].value === "1" : false;
+  const cf = await db.query("SELECT value FROM meta WHERE key='caveForce'");
+  caveForce = cf.length ? cf[0].value === "1" : false;
   setInterval(tick, 250);
   // Bots de la version de test (seulement si BOTS_PER_TABLE est réglé)
-  await startBots({ db, GAMES, STAKES, START_BALANCE, ROUND_MS, placeBet, buyTicket, currentRound: () => currentRound });
+  await startBots({ db, GAMES, STAKES, START_BALANCE, ROUND_MS, placeBet, buyTicket, isOpen: (g) => !GAMES[g].hidden || caveOpen(), currentRound: () => currentRound });
   // Ménage : on oublie l'historique détaillé de plus de 3 jours.
   setInterval(() => {
     const old = Date.now() - 3 * 86400000;
@@ -463,12 +499,13 @@ wss.on("connection", async (ws, req) => {
   const token = new URL(req.url, "http://x").searchParams.get("token");
   const user = await userFromToken(token).catch(() => null);
   if (!user) { send(ws, { t: "auth", ok: false }); return ws.close(); }
-  ws.user = { id: user.id, name: user.name, admin: !!user.is_admin };
+  ws.user = { id: user.id, name: user.name, admin: !!user.is_admin, caveWeek: user.cave_week };
   ws.alive = true;
   ws.on("pong", () => (ws.alive = true));
   clients.add(ws);
   send(ws, { t: "hello", me: { name: user.name, balance: user.balance, admin: !!user.is_admin }, stakes: STAKES, ticket: TICKET, fee: FEE,
     roundMs: ROUND_MS, now: Date.now(), jackpots, nextDraw, bankPublic, prog: await prog.state(user.id).catch(() => null) });
+  send(ws, caveMsg(ws.user));
   ws.on("close", () => clients.delete(ws));
   ws.on("message", async (raw) => {
     let m;
@@ -476,7 +513,7 @@ wss.on("connection", async (ws, req) => {
     try {
       if (m.t === "sub") {
         const key = m.game + ":" + Number(m.lvl);
-        if (!tables[key]) throw new Error("Table inconnue.");
+        if (!tables[key] || (GAMES[m.game].hidden && !caveFound(ws.user))) throw new Error("Table inconnue.");
         ws.sub = key;
         send(ws, tableMsg(key, ws));
         send(ws, await ticketsMsg(m.game, ws));
@@ -506,6 +543,12 @@ wss.on("connection", async (ws, req) => {
         await pushBalance(ws.user.id);
         await pushProg(ws.user.id, [{ t: "bought", id: String(m.id) }]);
         await pushBank();
+      } else if (m.t === "cavepass") await tryCave(ws, m.word);
+      else if (m.t === "caveforce") {
+        if (!ws.user.admin) throw new Error("Réservé à l'administrateur.");
+        caveForce = !!m.on;
+        await db.query("INSERT INTO meta (key,value) VALUES ('caveForce',$1) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value", [caveForce ? "1" : "0"]);
+        watchCave(); pushCave();
       } else if (m.t === "invites") send(ws, await invitesMsg(ws.user));
       else if (m.t === "newinvite") {
         if (!ws.user.admin) throw new Error("Réservé à l'administrateur.");

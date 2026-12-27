@@ -1,4 +1,4 @@
-# Fabrique les pages des six tables dans public/ à partir des morceaux de src/.
+# Fabrique les pages des tables dans public/ à partir des morceaux de src/.
 # Lancer : python3 build.py
 import os, shutil
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -30,13 +30,14 @@ COMMON_CSS = """<style>
 """
 
 BODY = """
+<div class="fumee" aria-hidden="true"><i></i><i></i></div>
 <div class="status" id="status" hidden></div>
 <canvas id="confetti"></canvas>
 <div class="wrap">
   <nav class="topnav"><a href="index.html">← Tous les jeux</a><span class="age">18+ · Jouer comporte des risques</span></nav>
   <header>
     <div class="brand">
-      <div class="logo">{logo}</div>
+      <div class="logo"><img src="jack.svg" alt=""></div>
       <div><h1>{h1}</h1><div class="tag">Jackpool · on joue en Jacks virtuels</div></div>
     </div>
     <div class="wallet"><a class="lvlchip" id="lvlChip" href="index.html#progression" hidden></a><span id="who">…</span> <span class="chip"><span id="bal">0,00</span> <img class="jk" src="jack-mini.svg" alt="Jacks"></span><button class="refill" id="refill" hidden>Recharger</button></div>
@@ -63,6 +64,7 @@ BODY = """
       <div class="stage">{stage_main}</div>
       {printed}
       <div class="picks3" id="picks" style="--cols:{cols}" role="group" aria-label="Faire son choix"></div>
+      <div class="ferme glass" id="ferme" hidden><b>Porte fermée</b><span class="sub" id="fermeTxt"></span></div>
       <div class="msg glass" id="msg"></div>
       <div class="pot glass">
         <div><span class="small">Cagnotte</span><b id="pot">0</b></div>
@@ -135,7 +137,7 @@ function setFace(card,c){const s=SUITS[c.s],f=card.querySelector(".front");f.cla
 """
 
 GAMES = [
- dict(file="pile-ou-face.html", key="pof", title="Pile ou Face", logo="P", h1='Pile <span class="o">ou</span> Face', felt="rouge", cols=2,
+ dict(file="pile-ou-face.html", key="pof", title="Pile ou Face", h1='Pile <span class="o">ou</span> Face', felt="rouge", cols=2,
   css=[], stage_main=COIN("main"), stage_big=COIN("big"), printed="Pile · Face",
   jpname="Super cagnotte", ticket="Ticket pour le pile ou face géant", pill="Tirage de la super cagnotte",
   rules="""<p><b>Une pièce par minute.</b> Pendant le chrono, tout le monde mise le même montant sur pile ou face.</p>
@@ -148,7 +150,7 @@ GAMES = [
     const lift=$(p+"Lift");lift.classList.remove("toss");void lift.offsetWidth;lift.classList.add("toss");
     $(p+"Coin").style.transform=`rotateY(${n}deg)`;return big?4000:2600},
   head:r=>(r.win==="P"?"Pile":"Face")+" !"};"""),
- dict(file="de-cagnotte.html", key="de", title="Le Dé", logo="6", h1='Le <span class="o">Dé</span>', felt="bleu", cols=3,
+ dict(file="de-cagnotte.html", key="de", title="Le Dé", h1='Le <span class="o">Dé</span>', felt="bleu", cols=3,
   css=["die.css"], stage_main='<div class="lift" id="mainLift"><div class="dicebox"><div class="die" id="mainDie"></div></div><div class="shadow"></div></div>',
   stage_big='<div class="lift" id="bigLift"><div class="dicebox"><div class="die" id="bigDie"></div></div><div class="shadow"></div></div>', printed="Un chiffre de 1 à 6",
   jpname="Super cagnotte du Dé", ticket="Ticket pour le dé géant", pill="Tirage de la super cagnotte du Dé",
@@ -166,7 +168,7 @@ const G={key:"de",felt:"bleu",OUT:["1","2","3","4","5","6"],bigMs:4300,
     s.x=up(s.x,tx);s.y=up(s.y,ty);const lift=$(p+"Lift");lift.classList.remove("toss");void lift.offsetWidth;lift.classList.add("toss");
     $(p+"Die").style.transform=`rotateX(${s.x}deg) rotateY(${s.y}deg)`;return big?4000:2600},
   head:r=>`${r.win} !`};"""),
- dict(file="courte-paille.html", key="paille", title="La Courte Paille", logo="3", h1='La <span class="o">Courte</span> Paille', felt=None, cols=3,
+ dict(file="courte-paille.html", key="paille", title="La Courte Paille", h1='La <span class="o">Courte</span> Paille', felt=None, cols=3,
   css=["paille.css"], stage_main='<div class="holder" id="mainHold"></div>', stage_big='<div class="holder" id="bigHold"></div>', printed="",
   jpname="Super cagnotte de la Paille", ticket="Ticket pour la grande courte paille", pill="Tirage de la super cagnotte de la Paille",
   rules="""<p><b>Un tirage par minute.</b> Trois verres, une paille par verre, dont une courte. Pendant le chrono, tout le monde mise le même montant sur la paille 1, 2 ou 3.</p>
@@ -180,7 +182,7 @@ const G={key:"de",felt:"bleu",OUT:["1","2","3","4","5","6"],bigMs:4300,
   show(p,r,big){const h=$(p+"Hold"),n=+r.win;this.reset(p);h.querySelectorAll(".straw")[n-1].classList.add("cut");h.classList.add("shake");
     const t=big?3000:1800;setTimeout(()=>{h.classList.remove("shake");h.querySelectorAll(".straw").forEach((s,i)=>s.classList.add(i+1===n?"short":"dim"));h.classList.add("open")},t);return t+800},
   head:r=>`Paille ${r.win} !`};"""),
- dict(file="la-couleur.html", key="couleur", title="La Couleur", logo="&#x2665;&#xFE0E;", h1='La <span class="o">Couleur</span>', felt="vert", cols=2,
+ dict(file="la-couleur.html", key="couleur", title="La Couleur", h1='La <span class="o">Couleur</span>', felt="vert", cols=2,
   css=[], stage_main=f'<div class="row2">{DECK}{CARD("mainC")}</div>', stage_big=f'<div class="row2">{DECK}{CARD("bigC")}</div>', printed="Cœur · Carreau · Trèfle · Pique",
   jpname="Super cagnotte de la Couleur", ticket="Ticket pour la carte d'or", pill="Tirage de la super cagnotte de la Couleur",
   rules="""<p><b>Une carte par minute.</b> Pendant le chrono, tout le monde mise le même montant sur une couleur : cœur, carreau, trèfle ou pique.</p>
@@ -192,7 +194,7 @@ const G={key:"de",felt:"bleu",OUT:["1","2","3","4","5","6"],bigMs:4300,
   show(p,r,big){const c=$(p+"C");c.classList.remove("up","win","deal");void c.offsetWidth;c.classList.add("deal");setFace(c,r.c);
     setTimeout(()=>c.classList.add("up"),big?1100:650);setTimeout(()=>c.classList.add("win"),big?1900:1450);return big?2000:1500},
   head:r=>`${r.c.r} de ${SUITS[r.c.s].name.toLowerCase()} !`};"""),
- dict(file="la-bataille.html", key="bataille", title="La Bataille", logo="A", h1='La <span class="o">Bataille</span>', felt="vert", cols=2,
+ dict(file="la-bataille.html", key="bataille", title="La Bataille", h1='La <span class="o">Bataille</span>', felt="vert", cols=2,
   css=[], stage_main=f'<div class="duel"><div class="slot">{CARD("mainL")}<span>Gauche</span></div><div class="vs">VS</div><div class="slot">{CARD("mainR")}<span>Droite</span></div></div>',
   stage_big=f'<div class="duel"><div class="slot">{CARD("bigL")}<span>Gauche</span></div><div class="vs">VS</div><div class="slot">{CARD("bigR")}<span>Droite</span></div></div>',
   printed="La plus forte carte l'emporte",
@@ -211,7 +213,7 @@ const G={key:"de",felt:"bleu",OUT:["1","2","3","4","5","6"],bigMs:4300,
     setTimeout(()=>{if(x.win===null){L.classList.add("win");R.classList.add("win")}else{(x.win==="G"?L:R).classList.add("win");(x.win==="G"?R:L).classList.add("lose")}},2100*k);
     return 2200*k},
   head(x){const t=`${x.l.r} contre ${x.r.r}`;return x.win===null?`Égalité (${t}) !`:`${t} : la ${x.win==="G"?"gauche":"droite"} gagne !`}};"""),
- dict(file="les-gobelets.html", key="gobelets", title="Les Gobelets", logo="5", h1='Les <span class="o">Gobelets</span>', felt="rouge", cols=5,
+ dict(file="les-gobelets.html", key="gobelets", title="Les Gobelets", h1='Les <span class="o">Gobelets</span>', felt="rouge", cols=5,
   css=["cups.css"], stage_main='<div class="cups" id="mainCups"></div>', stage_big='<div class="cups" id="bigCups"></div>', printed="Une seule boule d'or",
   jpname="Super cagnotte des Gobelets", ticket="Ticket pour les grands gobelets", pill="Tirage de la super cagnotte des Gobelets",
   rules="""<p><b>Une partie par minute.</b> Cinq gobelets, une seule boule d'or. Pendant le chrono, tout le monde mise le même montant sur un gobelet, de 1 à 5.</p>
@@ -225,13 +227,28 @@ const G={key:"de",felt:"bleu",OUT:["1","2","3","4","5","6"],bigMs:4300,
     c.querySelectorAll(".ball").forEach((b,i)=>b.classList.toggle("gold",String(i+1)===r.win));
     c.classList.add("mix");const t=big?2000:1500;setTimeout(()=>{c.classList.remove("mix");c.classList.add("open")},t);return t+500},
   head:r=>`La boule d'or était sous le gobelet ${r.win} !`};"""),
+ dict(file="table-du-fond.html", key="coffre", title="La table du fond", h1='La table <span class="o">du fond</span>', felt=None, cols=4, noindex=True,
+  css=["coffre.css"], stage_main='''<div class="vault" id="mainV"><div class="vin"><b id="mainN"></b></div><div class="vdoor"><div class="wheel"><i></i><i></i><i></i></div></div></div>''', stage_big='''<div class="vault" id="bigV"><div class="vin"><b id="bigN"></b></div><div class="vdoor"><div class="wheel"><i></i><i></i><i></i></div></div></div>''', printed="Huit clés, un seul coffre",
+  jpname="Le magot du coffre", ticket="Ticket pour le grand coffre", pill="Tirage du magot du coffre",
+  rules="""<p><b>Un coffre par minute.</b> Huit clés, une seule ouvre la porte. Pendant le chrono, tout le monde mise le même montant sur une clé, de 1 à 8.</p>
+          <p><b>Ceux qui ont la bonne clé se partagent la cagnotte</b>, moins 5 % de commission.</p>
+          <p><b>Horaires :</b> le vendredi et le samedi, de 21 h à 1 h (heure de Paris). Le mot de passe change chaque lundi.</p>""",
+  js="""const KEY='<svg class="key" viewBox="0 0 16 16" aria-hidden="true"><circle cx="5" cy="5" r="3.2"/><path d="M7.4 7.4 14 14M11.5 11.5l1.8-1.8"/></svg>';
+const G={key:"coffre",OUT:["1","2","3","4","5","6","7","8"],bigMs:4300,
+  prompt:"Choisis une clé avant la fin du chrono.",drawing:"La serrure tourne…",bigDrawing:"La grande serrure tourne…",
+  cls:k=>"",tag:k=>k,btn:k=>KEY+k,
+  init(){},reset(p){$(p+"V").classList.remove("open","spin")},
+  show(p,r,big){const v=$(p+"V");v.classList.remove("open","spin");void v.offsetWidth;v.classList.add("spin");
+    setTimeout(()=>{$(p+"N").textContent=r.win;v.classList.remove("spin");v.classList.add("open")},1800);return 2700},
+  head:r=>`La clé ${r.win} ouvre le coffre !`};"""),
 ]
 
 base = part("base.css").replace("<title>Pile ou Face Cagnotte</title>", "")
 for g in GAMES:
-    css = base + part("felt.css") + part("cards.css") + "".join(part(c) for c in g["css"]) + COMMON_CSS
+    css = base + part("felt.css") + part("cards.css") + "".join(part(c) for c in g["css"]) + COMMON_CSS + '<link rel="stylesheet" href="cave.css">\n'
+    if g.get("noindex"): css = '<meta name="robots" content="noindex">\n' + css
     body = BODY
-    for k, v in dict(logo=g["logo"], h1=g["h1"], cols=str(g["cols"]), stage_main=g["stage_main"], stage_big=g["stage_big"],
+    for k, v in dict(h1=g["h1"], cols=str(g["cols"]), stage_main=g["stage_main"], stage_big=g["stage_big"],
                      printed=f'<div class="printed">{g["printed"]}</div>' if g["printed"] else "", jpname=g["jpname"], ticket=g["ticket"],
                      pill=g["pill"], rules=g["rules"], felt_seg=FELT_SEG if g["felt"] else "", scene_cls="felt" if g["felt"] else "").items():
         body = body.replace("{" + k + "}", v)
@@ -240,6 +257,7 @@ for g in GAMES:
     extra = part("plage.js") if g["key"] == "paille" else ""
     html = HEAD.replace("{title}", g["title"]) + css + "</head><body>" + body + "<script>\n" + extra + g["js"] + "\n</script>\n<script src=\"prog.js\"></script>\n<script src=\"client.js\"></script>\n</body></html>\n"
     open(os.path.join(OUT, g["file"]), "w", encoding="utf-8").write(html)
+shutil.copy(os.path.join(SRC, "cave.css"), os.path.join(OUT, "cave.css"))
 shutil.copy(os.path.join(SRC, "client.js"), os.path.join(OUT, "client.js"))
 shutil.copy(os.path.join(SRC, "prog.js"), os.path.join(OUT, "prog.js"))
 shutil.copy(os.path.join(SRC, "index.html"), os.path.join(OUT, "index.html"))

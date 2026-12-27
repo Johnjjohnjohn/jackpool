@@ -113,7 +113,10 @@ footer p{margin:0;max-width:60ch}
 .sechead{display:grid;gap:4px}.sechead p{margin:0;color:var(--muted);font-size:14px}
 .jk{width:1.05em;height:1.05em;vertical-align:-.16em;display:inline-block}
 .jackbox{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center}
-.jackbox>img{width:clamp(84px,22vw,132px);height:auto;filter:drop-shadow(0 10px 18px rgba(0,0,0,.5))}
+.jackbox>button{border:0;background:none;padding:0;cursor:pointer;border-radius:50%;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.jackbox>button.toc{animation:toc .22s}
+@keyframes toc{40%{transform:scale(.93) rotate(-3deg)}}
+.jackbox img{width:clamp(84px,22vw,132px);height:auto;filter:drop-shadow(0 10px 18px rgba(0,0,0,.5))}
 .jackbox p{margin:6px 0 0;color:var(--muted);font-size:14px;max-width:65ch}.jackbox p b{color:var(--ink)}
 /* ---------- Le cercle : cave, briques et néons ---------- */
 @font-face{font-family:"Tilt Neon";src:url("tilt-neon.woff2") format("woff2");font-display:swap}
@@ -127,6 +130,17 @@ body{position:relative;background:radial-gradient(ellipse 720px 620px at 50% 60p
 .logo{background:none;box-shadow:none;width:48px;height:48px}.logo img{width:100%;height:100%;display:block}
 h1,h1 span{font-family:var(--neon);font-weight:400}
 .hero{display:grid;justify-content:stretch;justify-items:center;text-align:center;gap:14px;padding:30px 20px 26px;border-color:rgba(255,77,109,.35);background:radial-gradient(420px 220px at 50% 12%,rgba(255,77,109,.16),transparent 70%),var(--card)}
+#mur{border:1px solid rgba(255,184,77,.5);border-radius:22px;background:#150d0c;color:var(--ink);padding:24px 22px;width:min(420px,calc(100% - 32px));box-shadow:0 0 80px rgba(255,150,60,.2)}
+#mur::backdrop{background:rgba(5,2,2,.86)}
+#mur h2{font:400 28px/1.15 var(--neon);margin:0 0 10px;color:#FFF1D6;text-shadow:0 0 14px rgba(255,184,77,.7)}
+#mur p{margin:0 0 16px;font-size:17px;line-height:1.45}#mur p.when{font-size:14px;margin:14px 0 0}
+#mur form{display:grid;gap:10px}#mur form[hidden]{display:none}#mur label{display:grid;gap:4px;font-size:13px;color:var(--muted)}
+#mur input{font:500 16px var(--body);color:var(--ink);background:#0b0606;border:1px solid var(--edge);border-radius:12px;padding:11px 14px}
+#murX{margin-top:16px;font-size:14px}
+.game.fond{border-color:rgba(255,184,77,.55);box-shadow:0 0 44px rgba(255,150,60,.18)}
+.art.beton{background:radial-gradient(ellipse 60% 70% at 50% 50%,rgba(255,176,90,.4),transparent 75%),linear-gradient(180deg,#2b2623,#120e0c)}
+.porte{width:104px;height:104px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 34% 26%,#d8d4cf,#96908a 34%,#5c5753 68%,#2f2b28);box-shadow:0 0 0 7px #4b4642,0 0 0 9px #1c1917,0 12px 22px 6px rgba(0,0,0,.5)}
+.porte b{width:52px;height:52px;border-radius:50%;border:6px solid #b98a34;position:relative}.porte b::before,.porte b::after{content:"";position:absolute;left:50%;top:-10px;bottom:-10px;width:6px;margin-left:-3px;border-radius:6px;background:#d9ac50;transform:rotate(45deg)}.porte b::after{transform:rotate(-45deg)}
 .enseigne{font:400 clamp(52px,16vw,104px)/1 var(--neon);letter-spacing:.01em;color:#FFE3E8;text-shadow:0 0 6px #FF8CA0,0 0 18px var(--rose),0 0 44px rgba(255,77,109,.75)}
 .enseigne em{font-style:normal;color:#FFF1D6;text-shadow:0 0 6px #FFD08A,0 0 18px var(--ambre),0 0 44px rgba(255,184,77,.7)}
 .enseigne em{animation:neon 9s linear infinite}
@@ -280,14 +294,25 @@ h1,h1 span{font-family:var(--neon);font-weight:400}
   </section>
 
   <section class="card jackbox" id="jack" aria-label="Le Jack">
-    <img src="jack.svg" alt="Pièce d'or de 1 Jack" width="132" height="132">
+    <button id="toc" aria-label="Le vieux Jack"><img src="jack.svg" alt="" width="132" height="132"></button>
     <div>
       <h2>Le Jack, la monnaie de Jackpool</h2>
       <p><b>Tu en reçois</b> 100 à l'inscription, puis avec le bonus du jour, les quêtes et à chaque niveau.</p>
       <p><b>Tu t'en sers</b> pour miser, prendre des tickets de super cagnotte et agrandir ta collection.</p>
       <p><b>À sec ?</b> Sous 1 Jack, le bouton « Recharger » remet ton solde à 100.</p>
+      <p style="font-style:italic">On raconte que le vieux Jack répond à ceux qui frappent trois fois.</p>
     </div>
   </section>
+
+  <dialog id="mur" aria-labelledby="murT">
+    <h2 id="murT">Le mur sonne creux…</h2>
+    <p id="murQ"></p>
+    <form id="murF"><label>Le mot de passe<input id="murW" autocomplete="off" autocapitalize="none" maxlength="40" required></label>
+      <div class="err" id="murE" role="alert"></div>
+      <button class="btn">Frapper</button></form>
+    <p class="when" id="murA" hidden></p>
+    <button class="linkbtn" id="murX">Reculer sans un bruit</button>
+  </dialog>
 
   <footer>
     <p>Version de test. Le Jack est une monnaie virtuelle sans valeur réelle : il ne s'achète pas et ne s'échange ni contre de l'argent, ni contre des cadeaux. Réservé aux plus de 18 ans. Jouer comporte des risques : endettement, isolement, dépendance.</p>
@@ -331,6 +356,35 @@ async function share(code,b){
   try{await navigator.clipboard.writeText(text+" "+linkFor(code));b.textContent="Copié ✓"}catch(e){prompt("Copie ce lien :",linkFor(code));return}
   setTimeout(()=>b.textContent="Inviter",2500);
 }
+// La table du fond : trois coups sur le vieux Jack, une énigme, et la carte apparaît
+let cave=null,knocks=[];
+const wsend=m=>ws&&ws.readyState===1&&ws.send(JSON.stringify(m));
+const hourOf=t=>new Date(t).toLocaleString("fr-FR",{weekday:"long",hour:"numeric",timeZone:"Europe/Paris"}).replace(/ à | (?=\d)/," à ");
+const caveWhen=()=>!cave.open?"Fermée. Elle ouvre "+hourOf(cave.opens)+".":cave.closes?"Ouverte jusqu'à "+hourOf(cave.closes).split(" à ")[1]+".":"Ouverte en ce moment.";
+$("toc").onclick=()=>{const b=$("toc");b.classList.remove("toc");void b.offsetWidth;b.classList.add("toc");
+  const now=Date.now();knocks=knocks.filter(t=>now-t<2500);knocks.push(now);
+  if(knocks.length>=3&&cave){knocks=[];openWall()}};
+function openWall(){
+  const known=cave.found&&!cave.admin;
+  $("murT").textContent=known?"On te reconnaît.":"Le mur sonne creux…";
+  $("murQ").textContent=known?"La table du fond est à toi jusqu'à dimanche soir. "+caveWhen():"Une voix, derrière : « "+cave.riddle+" »";
+  $("murF").hidden=known;$("murE").textContent="";$("murW").value="";
+  $("murA").hidden=!cave.admin;if(cave.admin)$("murA").textContent="Administrateur, toi seul vois ceci. La réponse de la semaine : "+cave.answer+".";
+  if(!$("mur").open)$("mur").showModal();
+}
+$("murF").addEventListener("submit",e=>{e.preventDefault();$("murE").textContent="";wsend({t:"cavepass",word:$("murW").value})});
+$("murX").onclick=()=>$("mur").close();
+function showCave(m){
+  cave=m;let c=$("fond");
+  if(!m.found){if(c)c.remove();render();return}
+  if(!c){c=document.createElement("div");c.id="fond";c.style.display="grid";
+    c.innerHTML=`<a class="game fond" href="table-du-fond.html"><div class="art beton"><div class="porte"><b></b></div></div><div class="info"><h3>La table du fond</h3><p>Huit clés, un seul coffre. <span id="fondWhen"></span></p><div class="meta"><span class="odds">1 chance sur 8</span><span class="jp">Le magot <b data-jp="coffre">0,00</b> <img class="jk" src="jack-mini.svg" alt="Jacks"></span></div><span class="play">Descendre</span></div></a><button class="ghost" id="fondAdm" hidden style="margin-top:8px"></button>`;
+    $("games").append(c);$("fondAdm").onclick=()=>wsend({t:"caveforce",on:!cave.force})}
+  $("fondWhen").textContent=caveWhen();
+  $("fondAdm").hidden=!m.admin;$("fondAdm").textContent=m.force?"Revenir aux horaires normaux (administrateur)":"Ouvrir la table tout de suite (administrateur)";
+  if(m.just&&!m.admin){$("murT").textContent="La porte s'ouvre.";$("murQ").textContent="Bienvenue à la table du fond. Elle t'attend avec les autres tables. "+caveWhen();$("murF").hidden=true;$("murX").textContent="Voir les tables";$("murX").onclick=()=>{$("mur").close();$("fond").scrollIntoView({behavior:"smooth",block:"center"})}}
+  else if(m.just){$("murE").textContent="";$("murQ").textContent="C'est le bon mot : la porte s'ouvre pour tes joueurs aussi.";$("murF").hidden=true}
+  render()}
 $("moreCodes").onclick=()=>ws&&ws.readyState===1&&ws.send(JSON.stringify({t:"newinvite"}));
 $("logout").onclick=()=>{try{localStorage.removeItem("jp-token")}catch(e){}location.reload()};
 $("refill").onclick=()=>ws&&ws.readyState===1&&ws.send(JSON.stringify({t:"refill"}));
@@ -343,6 +397,8 @@ function connect(){
     if(m.t==="auth"&&!m.ok){try{localStorage.removeItem("jp-token")}catch(e){}token=null;ws.onclose=null;showAuth();return}
     if(m.t==="hello"){$("bankLink").hidden=!(m.me.admin||m.bankPublic);me=m.me;jackpots=m.jackpots;nextDraw=m.nextDraw;offset=m.now-Date.now();retry=0;$("walletBox").hidden=false;$("games").classList.remove("locked");$("progression").hidden=false;$("collection").hidden=false;JPProg.update(m.prog);ws.send(JSON.stringify({t:"invites"}))}
     if(m.t==="invites"){showInvites(m);return}
+    if(m.t==="cave"){showCave(m);return}
+    if(m.t==="error"&&m.req==="cavepass"){$("murE").textContent=m.message;return}
     if(m.t==="prog")JPProg.update(m);
     if(m.t==="error"&&(m.req==="buyskin"||m.req==="equip"||m.req==="bonus"))JPProg.error(m.message);
     if(m.t==="balance"&&me)me.balance=m.balance;
@@ -361,7 +417,7 @@ function render(){
     $("next").textContent=`Prochains tirages à ${hh} h, dans ${h} h ${String(m).padStart(2,"0")} min`}
 }
 // Gain de super cagnotte remporté alors que le joueur était ailleurs
-const GAME_NAMES={pof:["Pile ou face","pile-ou-face.html"],de:["Dé","de-cagnotte.html"],paille:["Courte paille","courte-paille.html"],couleur:["La Couleur","la-couleur.html"],bataille:["La Bataille","la-bataille.html"],gobelets:["Les gobelets","les-gobelets.html"]};
+const GAME_NAMES={pof:["Pile ou face","pile-ou-face.html"],de:["Dé","de-cagnotte.html"],paille:["Courte paille","courte-paille.html"],couleur:["La Couleur","la-couleur.html"],bataille:["La Bataille","la-bataille.html"],gobelets:["Les gobelets","les-gobelets.html"],coffre:["La table du fond","table-du-fond.html"]};
 function gainToast(m){
   let box=$("gainBox");
   if(!box){box=document.createElement("div");box.id="gainBox";box.className="gainbox";box.setAttribute("role","status");document.body.append(box)}
